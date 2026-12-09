@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathSpace — Explore Math, Enjoy Learning (PLSV Kelas VIII)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #7c3aed;
+      --secondary-soft: #ede9fe;
+      --mint: #10b981;
+      --mint-soft: #d1fae5;
+      --yellow: #f59e0b;
+      --yellow-soft: #fef3c7;
+      --bg: #f4f7fe;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 30px rgba(37, 99, 235, 0.08);
+      --shadow-hover: 0 16px 36px rgba(124, 58, 237, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(59, 130, 246, 0.12), transparent 28%),
+        radial-gradient(circle at 92% 15%, rgba(124, 58, 237, 0.12), transparent 30%),
+        radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.10), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    h1, h2, h3, h4, .brand-title { font-family: 'Poppins', sans-serif; }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    .brand-title { font-weight: 800; font-size: 1.2rem; color: var(--text); line-height: 1.1; }
+    .brand-sub { font-size: 0.78rem; color: var(--secondary); font-weight: 700; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--mint-soft);
+      color: #065f46;
+    }
+
+    .status-pill.offline { background: var(--danger-soft); color: #991b1b; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      text-decoration: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+    }
+    .btn-teacher {
+      background: linear-gradient(135deg, #6d28d9, #4338ca);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.24);
+    }
+    .btn-mint { background: var(--mint); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger-soft); color: #b91c1c; }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .hidden { display: none !important; }
+
+    .alert {
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .alert-error { background: var(--danger-soft); color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: var(--mint-soft); color: #065f46; border: 1px solid #a7f3d0; }
+    .alert-info { background: var(--secondary-soft); color: #5b21b6; border: 1px solid #ddd6fe; }
+    .alert-warning { background: var(--yellow-soft); color: #92400e; border: 1px solid #fde68a; }
+
+    .hero {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      border: 1px solid rgba(59, 130, 246, 0.12);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yellow-soft);
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 { font-size: clamp(1.75rem, 3vw, 2.45rem); line-height: 1.22; margin-bottom: 14px; }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--muted); font-size: 1.03rem; margin-bottom: 18px; }
+
+    .hero-visual {
+      background: linear-gradient(145deg, #eff6ff, #f5f3ff);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      border: 1.5px dashed #c4b5fd;
+    }
+
+    .landing-login-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+    }
+
+    .login-card.student-card { border-top: 5px solid var(--primary); }
+    .login-card.teacher-card { border-top: 5px solid var(--secondary); }
+
+    .auth-footer-link {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary-dark);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .register-card {
+      margin-top: 22px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+      border-top: 5px solid var(--mint);
+    }
+
+    .feature-strip {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: var(--surface);
+      padding: 20px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.96rem;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .hint-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .welcome-banner.teacher-theme { background: linear-gradient(135deg, #312e81, #5b21b6); }
+
+    .progress-box {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 14px 18px;
+      border-radius: 16px;
+      min-width: 240px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill { height: 100%; background: #fde047; border-radius: 999px; width: 25%; transition: width 0.4s ease; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .menu-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: var(--primary); }
+    .menu-card.active { border-color: var(--secondary); background: linear-gradient(180deg, #ffffff, #f5f3ff); }
+
+    .menu-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      font-weight: 800;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topic-card {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #fafcff;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      margin-bottom: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .option-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .option-btn.selected { border-color: var(--secondary); background: var(--secondary-soft); color: #4c1d95; }
+
+    .exp-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.9rem;
+    }
+
+    .upload-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px dashed #93c5fd;
+      background: #f8fbff;
+    }
+
+    .photo-preview-wrap {
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .photo-preview-img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      display: block;
+      cursor: zoom-in;
+      border: 1px solid var(--border);
+    }
+
+    .rubric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0;
+      font-size: 0.85rem;
+    }
+
+    .rubric-box ul {
+      padding-left: 18px;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .rubric-box li { margin-bottom: 4px; }
+
+    .score-summary-bar {
+      position: sticky;
+      bottom: 14px;
+      z-index: 30;
+      background: #1e1b4b;
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 14px 30px rgba(30, 27, 75, 0.28);
+      margin-top: 20px;
+    }
+
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-overlay img {
+      max-width: 94vw;
+      max-height: 82vh;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      background: #fff;
+    }
+
+    .scale-arena {
+      background: linear-gradient(180deg, #eff6ff, #f8fafc);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      border: 1.5px solid #dbeafe;
+    }
+    .scale-pans {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .pan {
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 16px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-family: 'Poppins', sans-serif; font-size: 0.82rem; color: var(--muted); }
+
+    .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+    .chip-pending { background: var(--yellow-soft); color: #92400e; }
+    .chip-verified { background: var(--mint-soft); color: #065f46; }
+    .chip-inactive { background: var(--danger-soft); color: #991b1b; }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 24px; }
+      .landing-login-grid { grid-template-columns: 1fr; }
+      .navbar { padding: 12px 16px; }
+      .welcome-banner { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand" onclick="goHome()">
+      <div class="brand-logo">x=?</div>
+      <div>
+        <div class="brand-title">MathSpace</div>
+        <div class="brand-sub">Explore Math, Enjoy Learning</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <span id="serverBadge" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="serverBadgeText">Supabase Sync</span>
+      </span>
+      <button type="button" id="navHomeBtn" class="btn btn-outline btn-sm" onclick="goHome()">Beranda</button>
+      <button type="button" id="navLogoutBtn" class="btn btn-danger btn-sm hidden" onclick="handleLogout()">Keluar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alertBox" class="alert hidden">
+      <span id="alertText"></span>
+      <button type="button" class="btn btn-sm btn-outline" onclick="hideAlert()">Tutup</button>
+    </div>
+
+    <section id="viewLanding">
+      <div class="hero">
+        <div>
+          <div class="badge-pill">Matematika SMP Kelas VIII &bull; PLSV</div>
+          <h1>Belajar <span>Persamaan Linear Satu Variabel</span> Jadi Seru &amp; Mudah!</h1>
+          <p>
+            Pahami konsep kesetimbangan persamaan linear lewat materi interaktif, modul PDF yang bisa diunduh, permainan timbangan aljabar, serta latihan pilihan ganda dan uraian.
+          </p>
+          <div class="hint-box" style="margin-bottom:0;">
+            Silakan masuk melalui kotak <strong>Login Siswa</strong> atau <strong>Login Guru</strong> di bawah ini untuk membuka dashboard masing-masing.
+          </div>
+        </div>
+        <div class="hero-visual">
+          <svg width="240" height="175" viewBox="0 0 260 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Timbangan PLSV">
+            <rect x="95" y="160" width="70" height="14" rx="7" fill="#3B82F6"/>
+            <rect x="124" y="42" width="12" height="120" rx="6" fill="#7C3AED"/>
+            <circle cx="130" cy="42" r="11" fill="#F59E0B"/>
+            <line x1="42" y1="62" x2="218" y2="62" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+            <line x1="56" y1="62" x2="40" y2="105" stroke="#64748B" stroke-width="3"/>
+            <line x1="56" y1="62" x2="72" y2="105" stroke="#64748B" stroke-width="3"/>
+            <rect x="22" y="105" width="68" height="12" rx="6" fill="#10B981"/>
+            <rect x="30" y="79" width="52" height="24" rx="8" fill="#3B82F6"/>
+            <text x="56" y="95" text-anchor="middle" fill="#FFFFFF" font-family="Poppins" font-weight="700" font-size="12">2x + 3</text>
+            <line x1="204" y1="62" x2="188" y2="105" stroke="#64748B" stroke-width="3"/>
+            <line x1="204" y1="62" x2="220" y2="105" stroke="#64748B" stroke-width="3"/>
+            <rect x="170" y="105" width="68" height="12" rx="6" fill="#10B981"/>
+            <rect x="180" y="79" width="48" height="24" rx="8" fill="#7C3AED"/>
+            <text x="204" y="95" text-anchor="middle" fill="#FFFFFF" font-family="Poppins" font-weight="700" font-size="12">11</text>
+          </svg>
+          <div style="font-weight:800; color:#4c1d95; margin-top:6px;">Konsep Kesetimbangan PLSV</div>
+          <div style="font-size:0.86rem; color:#64748b;">Ruas kiri = Ruas kanan &rarr; x = 4</div>
+        </div>
+      </div>
+
+      <div class="landing-login-grid">
+        <div class="login-card student-card">
+          <div class="badge-pill" style="background:#dbeafe; color:#1d4ed8;">Peserta Didik</div>
+          <h2 style="font-size:1.25rem; margin-bottom:6px;">Login Siswa</h2>
+          <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">
+            Masuk untuk membaca materi, mengunduh PDF, bermain timbangan, dan mengerjakan latihan PLSV.
+          </p>
+          <form onsubmit="handleRoleLogin(event, 'student')">
+            <div class="form-group">
+              <label for="studentUsername">Username Siswa</label>
+              <input id="studentUsername" type="text" required placeholder="Contoh: alya.viii" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="studentPassword">Kata Sandi</label>
+              <div class="input-wrap">
+                <input id="studentPassword" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" />
+                <button type="button" class="toggle-pass" onclick="togglePass('studentPassword', this)">Lihat</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Masuk sebagai Siswa</button>
+          </form>
+        </div>
+
+        <div class="login-card teacher-card">
+          <div class="badge-pill" style="background:var(--secondary-soft); color:#5b21b6;">Pendidik / Guru</div>
+          <h2 style="font-size:1.25rem; margin-bottom:6px;">Login Guru</h2>
+          <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">
+            Masuk untuk mengelola akun siswa, menambah materi &amp; file PDF, memantau laporan, dan memvalidasi nilai uraian.
+          </p>
+          <form onsubmit="handleRoleLogin(event, 'teacher')">
+            <div class="form-group">
+              <label for="teacherUsername">Username Guru</label>
+              <input id="teacherUsername" type="text" required placeholder="Masukkan username guru" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="teacherPassword">Kata Sandi</label>
+              <div class="input-wrap">
+                <input id="teacherPassword" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" />
+                <button type="button" class="toggle-pass" onclick="togglePass('teacherPassword', this)">Lihat</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-teacher" style="width:100%;">Masuk sebagai Guru</button>
+          </form>
+          <div class="auth-footer-link">
+            Belum punya akun? <button type="button" class="link-btn" onclick="openRegisterSection()">Daftar Akun</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="registerSection" class="register-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <div class="badge-pill" style="background:var(--mint-soft); color:#065f46; margin-bottom:6px;">Registrasi Akun Guru</div>
+            <h2 style="font-size:1.25rem;">Daftar Akun</h2>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeRegisterSection()">Tutup Form Daftar</button>
+        </div>
+        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">
+          Buat akun pendidik/guru baru untuk mengelola kelas, materi PDF, laporan siswa, dan validasi nilai uraian.
+        </p>
+        <form onsubmit="handleRegisterAccount(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="regName">Nama Lengkap Guru</label>
+              <input id="regName" type="text" required placeholder="Masukkan nama lengkap guru" />
+            </div>
+            <div class="form-group">
+              <label for="regClass">Kelas / Unit</label>
+              <input id="regClass" type="text" value="VIII" required placeholder="Contoh: VIII" />
+            </div>
+            <div class="form-group">
+              <label for="regUsername">Username</label>
+              <input id="regUsername" type="text" required placeholder="Contoh: bu.sari" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="regPassword">Kata Sandi</label>
+              <div class="input-wrap">
+                <input id="regPassword" type="password" required placeholder="Buat kata sandi" autocomplete="new-password" />
+                <button type="button" class="toggle-pass" onclick="togglePass('regPassword', this)">Lihat</button>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-mint">Daftar Akun</button>
+        </form>
+      </div>
+
+      <div class="feature-strip">
+        <div class="mini-card">
+          <div style="font-size:1.5rem; margin-bottom:6px;">&#128218;</div>
+          <h3>Materi &amp; Modul PDF PLSV</h3>
+          <p style="color:var(--muted); font-size:0.9rem;">Ringkasan materi variabel, konstanta, dan file PDF yang dapat diunduh langsung oleh siswa.</p>
+        </div>
+        <div class="mini-card">
+          <div style="font-size:1.5rem; margin-bottom:6px;">&#9878;&#65039;</div>
+          <h3>Game Timbangan Aljabar</h3>
+          <p style="color:var(--muted); font-size:0.9rem;">Latih intuisi menyetarakan kedua ruas persamaan agar nilai x ditemukan dengan tepat.</p>
+        </div>
+        <div class="mini-card">
+          <div style="font-size:1.5rem; margin-bottom:6px;">&#127942;</div>
+          <h3>Evaluasi PG &amp; Uraian Foto</h3>
+          <p style="color:var(--muted); font-size:0.9rem;">10 soal PG otomatis serta 5 soal Uraian dengan unggah foto tulisan tangan &amp; rubrik 0&ndash;4.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewStudent" class="hidden">
+      <div class="welcome-banner">
+        <div>
+          <div class="badge-pill" style="background:rgba(255,255,255,0.2); color:#fff;">Kelas <span id="stuClassBadge">VIII A</span></div>
+          <h2 style="font-size:1.55rem; margin-bottom:4px;">Halo, <span id="stuNameDisplay">Sobat MathSpace</span>! Siap belajar matematika hari ini?</h2>
+          <p style="opacity:0.92; font-size:0.95rem;">Selesaikan materi dan latihan PLSV untuk mengumpulkan bintang pencapaianmu.</p>
+        </div>
+        <div class="progress-box">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700;">
+            <span>Progres Belajar PLSV</span>
+            <span id="stuProgressText">25%</span>
+          </div>
+          <div class="progress-track">
+            <div id="stuProgressBar" class="progress-fill"></div>
+          </div>
+          <div id="stuBadgeText" style="font-size:0.8rem; opacity:0.95;">&#11088; Lencana: Penjelajah Aljabar Pemula</div>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <button type="button" id="stuMenuMateri" class="menu-card active" onclick="openStudentSection('materi')">
+          <div class="menu-icon" style="background:#dbeafe; color:#1d4ed8;">&#128214;</div>
+          <h3>1. Materi PLSV</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">Konsep persamaan linear satu variabel, unduh modul PDF, &amp; langkah penyelesaian.</p>
+        </button>
+        <button type="button" id="stuMenuGame" class="menu-card" onclick="openStudentSection('game')">
+          <div class="menu-icon" style="background:#fef3c7; color:#b45309;">&#9878;&#65039;</div>
+          <h3>2. Game Interaktif</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">Tantangan timbangan PLSV: temukan nilai x agar kedua sisi seimbang!</p>
+        </button>
+        <button type="button" id="stuMenuMcq" class="menu-card" onclick="openStudentSection('mcq')">
+          <div class="menu-icon" style="background:#d1fae5; color:#047857;">&#9989;</div>
+          <h3>3. Latihan Pilihan Ganda</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">10 soal evaluasi pilihan ganda PLSV lengkap dengan skor otomatis.</p>
+        </button>
+        <button type="button" id="stuMenuEssay" class="menu-card" onclick="openStudentSection('essay')">
+          <div class="menu-icon" style="background:#ede9fe; color:#6d28d9;">&#9997;&#65039;</div>
+          <h3>4. Latihan Uraian</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">5 soal uraian PLSV dengan jawaban teks dan unggah foto tulisan tangan.</p>
+        </button>
+      </div>
+
+      <div id="studentPanel" class="panel"></div>
+    </section>
+
+    <section id="viewTeacher" class="hidden">
+      <div class="welcome-banner teacher-theme">
+        <div>
+          <div class="badge-pill" style="background:rgba(255,255,255,0.2); color:#fff;">Panel Pendidik &bull; PLSV Kelas VIII</div>
+          <h2 style="font-size:1.5rem; margin-bottom:4px;">Selamat Datang, <span id="teaNameDisplay">Guru Matematika PLSV</span></h2>
+          <p style="opacity:0.9; font-size:0.94rem;">Kelola akun peserta didik, materi &amp; PDF PLSV, dan validasi nilai uraian.</p>
+        </div>
+        <div class="progress-box">
+          <div style="font-size:0.84rem; font-weight:700;">Ringkasan Kelas</div>
+          <div id="teacherStatsText" style="font-size:0.9rem; margin-top:6px;">Memuat data kelas...</div>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <button type="button" id="teaMenuStudents" class="menu-card active" onclick="openTeacherSection('students')">
+          <div class="menu-icon" style="background:#dbeafe; color:#1d4ed8;">&#128101;</div>
+          <h3>1. Kelola Peserta Didik</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">Buat akun siswa baru, kelola keaktifan, atau hapus akun siswa.</p>
+        </button>
+        <button type="button" id="teaMenuContent" class="menu-card" onclick="openTeacherSection('content')">
+          <div class="menu-icon" style="background:#d1fae5; color:#047857;">&#128221;</div>
+          <h3>2. Kelola Materi &amp; PDF</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">Tambah materi PLSV, unggah file PDF, dan kelola pembahasan PG.</p>
+        </button>
+        <button type="button" id="teaMenuGrading" class="menu-card" onclick="openTeacherSection('grading')">
+          <div class="menu-icon" style="background:#ede9fe; color:#6d28d9;">&#128202;</div>
+          <h3>3. Pemeriksaan &amp; Validasi Uraian</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">Periksa foto/teks jawaban uraian siswa, beri skor rubrik 0&ndash;4, dan validasi nilai.</p>
+        </button>
+        <button type="button" id="teaMenuReport" class="menu-card" onclick="openTeacherSection('report')">
+          <div class="menu-icon" style="background:#fef3c7; color:#b45309;">&#128203;</div>
+          <h3>4. Laporan Hasil Kerja Siswa</h3>
+          <p style="color:var(--muted); font-size:0.88rem;">Pantau progres materi, nilai game, nilai PG, dan nilai uraian per siswa.</p>
+        </button>
+      </div>
+
+      <div id="teacherPanel" class="panel"></div>
+    </section>
+  </main>
+
+  <div id="photoLightbox" class="lightbox-overlay hidden" onclick="closePhotoLightbox()">
+    <img id="lightboxImg" src="" alt="Perbesar Foto Jawaban Siswa" onclick="event.stopPropagation()" />
+    <div style="margin-top:14px; display:flex; gap:10px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closePhotoLightbox()">Tutup Perbesaran</button>
+    </div>
+  </div>
+
+  <script>
+    // Ganti dengan Project URL & anon key milik project Supabase kamu
+    const SUPABASE_URL ='https://owzbltlngoavnjxzacao.supabase.co';
+    const SUPABASE_ANON_KEY ='sb_publishable_xCmOIxSk9jqwal_F-pzwfA_pau8VkU8';
+
+    const STORAGE_KEYS = {
+      SESSION: 'mathspace_supabase_session_v1',
+      USERS: 'mathspace_supabase_users_v1',
+      MATERIALS: 'mathspace_supabase_materials_v1',
+      SHOW_EXP: 'mathspace_supabase_show_exp_v1',
+      ESSAYS: 'mathspace_supabase_essays_v1',
+      MCQ_SCORES: 'mathspace_supabase_mcq_scores_v1',
+      GAME_SCORES: 'mathspace_supabase_game_scores_v1',
+      MATERIAL_PROGRESS: 'mathspace_supabase_material_progress_v1'
+    };
+
+    const MAX_PDF_BYTES = 1.5 * 1024 * 1024;
+    const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+
+    const DEFAULT_USERS = [
+      {
+        id: 'u-guru',
+        username: 'guru.plsv',
+        password: '',
+        name: 'Guru Matematika PLSV',
+        role: 'teacher',
+        className: 'VIII',
+        active: true,
+        verified: true
+      },
+      {
+        id: 'u-siswa-1',
+        username: 'alya.viii',
+        password: '',
+        name: 'Alya Rahma',
+        role: 'student',
+        className: 'VIII A',
+        active: true,
+        verified: true
+      },
+      {
+        id: 'u-siswa-2',
+        username: 'bima.viii',
+        password: '',
+        name: 'Bima Pratama',
+        role: 'student',
+        className: 'VIII A',
+        active: true,
+        verified: true
+      }
+    ];
+
+    const DEFAULT_MATERIALS = [
+      {
+        id: 'm1',
+        title: 'Mengenal Variabel, Konstanta, & Bentuk PLSV',
+        summary: 'Persamaan Linear Satu Variabel (PLSV) adalah kalimat terbuka dengan tanda sama dengan (=) dan satu variabel berpangkat satu, seperti 2x + 3 = 11.',
+        pdfName: '',
+        pdfDataUrl: ''
+      },
+      {
+        id: 'm2',
+        title: 'Aturan Kesetaraan & Langkah Penyelesaian',
+        summary: 'Kedua ruas persamaan dapat ditambah, dikurangi, dikali, atau dibagi bilangan yang sama tak nol tanpa mengubah penyelesaian.',
+        pdfName: '',
+        pdfDataUrl: ''
+      }
+    ];
+
+    const PLSV_MCQS = [
+      {
+        id: 1,
+        question: 'Persamaan di bawah ini yang termasuk Persamaan Linear Satu Variabel (PLSV) adalah...',
+        options: ['x² + 3x = 10', '2x - 5 = 11', 'x + y = 7', '3x + 2 > 8'],
+        answer: 1,
+        explanation: 'PLSV memiliki satu variabel berpangkat 1 dan tanda sama dengan (=), yaitu 2x - 5 = 11.'
+      },
+      {
+        id: 2,
+        question: 'Penyelesaian dari persamaan x + 9 = 16 adalah...',
+        options: ['x = 5', 'x = 6', 'x = 7', 'x = 25'],
+        answer: 2,
+        explanation: 'Kurangkan kedua ruas dengan 9: x = 16 - 9 = 7.'
+      },
+      {
+        id: 3,
+        question: 'Nilai x yang memenuhi 3x = 24 adalah...',
+        options: ['x = 6', 'x = 7', 'x = 8', 'x = 72'],
+        answer: 2,
+        explanation: 'Bagi kedua ruas dengan 3: x = 24 / 3 = 8.'
+      },
+      {
+        id: 4,
+        question: 'Selesaikan persamaan 2x + 4 = 14.',
+        options: ['x = 3', 'x = 4', 'x = 5', 'x = 9'],
+        answer: 2,
+        explanation: '2x + 4 = 14 -> 2x = 10 -> x = 5.'
+      },
+      {
+        id: 5,
+        question: 'Jika 5x - 7 = 18, maka nilai x adalah...',
+        options: ['x = 3', 'x = 4', 'x = 5', 'x = 6'],
+        answer: 2,
+        explanation: '5x - 7 = 18 -> 5x = 25 -> x = 5.'
+      },
+      {
+        id: 6,
+        question: 'Penyelesaian dari 4x + 6 = 2x + 16 adalah...',
+        options: ['x = 3', 'x = 5', 'x = 8', 'x = 11'],
+        answer: 1,
+        explanation: '4x - 2x = 16 - 6 -> 2x = 10 -> x = 5.'
+      },
+      {
+        id: 7,
+        question: 'Jika 3(x + 2) = 21, maka nilai x sama dengan...',
+        options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'],
+        answer: 1,
+        explanation: 'x + 2 = 21 / 3 = 7 -> x = 7 - 2 = 5.'
+      },
+      {
+        id: 8,
+        question: 'Nilai x yang memenuhi (x / 4) + 2 = 6 adalah...',
+        options: ['x = 8', 'x = 12', 'x = 16', 'x = 32'],
+        answer: 2,
+        explanation: 'x / 4 = 6 - 2 = 4 -> x = 4 * 4 = 16.'
+      },
+      {
+        id: 9,
+        question: 'Selisih suatu bilangan dengan 8 adalah 13. Jika bilangan itu x, persamaan yang tepat adalah...',
+        options: ['x + 8 = 13', 'x - 8 = 13', '8 - x = 13', '8x = 13'],
+        answer: 1,
+        explanation: 'Selisih suatu bilangan x dengan 8 sama dengan 13 ditulis x - 8 = 13.'
+      },
+      {
+        id: 10,
+        question: 'Keliling persegi panjang dengan panjang (2x + 3) cm dan lebar 5 cm adalah 28 cm. Nilai x adalah...',
+        options: ['x = 2', 'x = 3', 'x = 4', 'x = 5'],
+        answer: 1,
+        explanation: 'K = 2(p + l) -> 28 = 2((2x + 3) + 5) -> 14 = 2x + 8 -> 2x = 6 -> x = 3.'
+      }
+    ];
+
+    const PLSV_ESSAYS = [
+      {
+        id: 1,
+        question: 'Jelaskan pengertian Persamaan Linear Satu Variabel (PLSV) dengan bahasamu sendiri dan berikan 1 contoh PLSV beserta penyelesaiannya.'
+      },
+      {
+        id: 2,
+        question: 'Selesaikan persamaan 3x + 7 = 22 secara langkah demi langkah dan jelaskan alasan matematis pada tiap langkah.'
+      },
+      {
+        id: 3,
+        question: 'Tentukan nilai x yang memenuhi 5x - 4 = 2x + 11, lalu periksa kebenaran jawabanmu dengan substitusi.'
+      },
+      {
+        id: 4,
+        question: 'Harga 4 buku tulis dan ongkos kirim Rp6.000 adalah Rp26.000. Buat model PLSV dan tentukan harga satu buku tulis.'
+      },
+      {
+        id: 5,
+        question: 'Seorang siswa menyelesaikan 2(x + 3) = 16 dengan menulis 2x + 3 = 16 sehingga x = 6,5. Temukan kesalahannya dan perbaiki.'
+      }
+    ];
+
+    const SCALE_LEVELS = [
+      { left: 'x + 5', right: '12', answer: 7 },
+      { left: '2x + 3', right: '11', answer: 4 },
+      { left: '3x - 4', right: '14', answer: 6 },
+      { left: '4x + 2', right: '2x + 10', answer: 4 }
+    ];
+
+    const state = {
+      currentUser: null,
+      studentSection: 'materi',
+      teacherSection: 'students',
+      selectedReportStudent: '',
+      mcqAnswers: {},
+      mcqSubmitted: false,
+      mcqScore: 0,
+      scaleIndex: 0,
+      scaleGuess: 0,
+      scaleSolvedLevels: {},
+      essayDrafts: {}
+    };
+
+    function isSupabaseConfigured() {
+      return (
+        typeof SUPABASE_URL === 'string' &&
+        typeof SUPABASE_ANON_KEY === 'string' &&
+        SUPABASE_URL.startsWith('https://') &&
+        !SUPABASE_URL.includes('YOUR_PROJECT_REF') &&
+        SUPABASE_ANON_KEY.length > 20 &&
+        !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')
+      );
+    }
+
+    function setSupabaseBadge(online, labelText) {
+      const badge = document.getElementById('serverBadge');
+      const text = document.getElementById('serverBadgeText');
+      if (!badge || !text) return;
+      text.textContent = labelText;
+      badge.classList.toggle('offline', !online);
+    }
+
+    function getSupabaseHeaders() {
+      return {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation'
+      };
+    }
+
+    function mapSupabaseRowToEssay(row) {
+      return {
+        id: row.id,
+        studentUsername: row.student_username,
+        studentName: row.student_name,
+        className: row.class_name || 'VIII A',
+        questionId: Number(row.question_id),
+        answerText: row.answer_text || '',
+        photoDataUrl: '',
+        photoName: '',
+        status: row.status || 'pending',
+        score: row.score === null || row.score === undefined ? null : Number(row.score),
+        feedback: row.feedback || '',
+        createdAt: row.created_at || ''
+      };
+    }
+
+    async function kirimUraianSupabase(record) {
+      if (!isSupabaseConfigured()) return false;
+      try {
+        const payload = {
+          id: record.id,
+          student_username: record.studentUsername,
+          student_name: record.studentName,
+          class_name: record.className || 'VIII A',
+          question_id: Number(record.questionId),
+          answer_text: record.answerText || '',
+          status: record.status || 'pending',
+          score: record.score ?? null,
+          feedback: record.feedback || '',
+          created_at: record.createdAt || new Date().toLocaleString('id-ID')
+        };
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/essays?on_conflict=id`, {
+          method: 'POST',
+          headers: {
+            ...getSupabaseHeaders(),
+            Prefer: 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) return false;
+        setSupabaseBadge(true, 'Supabase Terhubung');
+        return true;
+      } catch (e) {
+        setSupabaseBadge(false, 'Supabase Offline (Lokal)');
+        return false;
+      }
+    }
+
+    async function ambilSemuaUraianSupabase() {
+      if (!isSupabaseConfigured()) return null;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/essays?select=*&order=created_at.desc`, {
+          method: 'GET',
+          headers: getSupabaseHeaders()
+        });
+        if (!res.ok) return null;
+        const rows = await res.json();
+        setSupabaseBadge(true, 'Supabase Terhubung');
+        return Array.isArray(rows) ? rows.map(mapSupabaseRowToEssay) : [];
+      } catch (e) {
+        setSupabaseBadge(false, 'Supabase Offline (Lokal)');
+        return null;
+      }
+    }
+
+    async function updateValidasiUraianSupabase(essayId, score, feedback) {
+      if (!isSupabaseConfigured()) return false;
+      try {
+        const encodedId = encodeURIComponent(essayId);
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/essays?id=eq.${encodedId}`, {
+          method: 'PATCH',
+          headers: getSupabaseHeaders(),
+          body: JSON.stringify({
+            score: Number(score),
+            feedback: feedback || '',
+            status: 'verified'
+          })
+        });
+        if (!res.ok) return false;
+        setSupabaseBadge(true, 'Supabase Terhubung');
+        return true;
+      } catch (e) {
+        setSupabaseBadge(false, 'Supabase Offline (Lokal)');
+        return false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function showAlert(message, type = 'info') {
+      const box = document.getElementById('alertBox');
+      const text = document.getElementById('alertText');
+      box.className = `alert alert-${type}`;
+      text.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').classList.add('hidden');
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function ensureSeedData() {
+      if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
+        writeJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.MATERIALS)) {
+        writeJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      }
+      if (localStorage.getItem(STORAGE_KEYS.SHOW_EXP) === null) {
+        writeJson(STORAGE_KEYS.SHOW_EXP, true);
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.ESSAYS)) {
+        writeJson(STORAGE_KEYS.ESSAYS, []);
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.MCQ_SCORES)) {
+        writeJson(STORAGE_KEYS.MCQ_SCORES, {});
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.GAME_SCORES)) {
+        writeJson(STORAGE_KEYS.GAME_SCORES, {});
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.MATERIAL_PROGRESS)) {
+        writeJson(STORAGE_KEYS.MATERIAL_PROGRESS, {});
+      }
+
+      if (isSupabaseConfigured()) {
+        setSupabaseBadge(true, 'Supabase Siap');
+      } else {
+        setSupabaseBadge(false, 'Supabase Belum Diatur (Lokal)');
+      }
+    }
+
+    function updateNavbarUI() {
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      if (state.currentUser) {
+        logoutBtn.classList.remove('hidden');
+      } else {
+        logoutBtn.classList.add('hidden');
+      }
+    }
+
+    function hideAllViews() {
+      document.getElementById('viewLanding').classList.add('hidden');
+      document.getElementById('viewStudent').classList.add('hidden');
+      document.getElementById('viewTeacher').classList.add('hidden');
+    }
+
+    function goHome() {
+      hideAlert();
+      hideAllViews();
+      document.getElementById('viewLanding').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openRegisterSection() {
+      const regSection = document.getElementById('registerSection');
+      regSection.classList.remove('hidden');
+      regSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeRegisterSection() {
+      document.getElementById('registerSection').classList.add('hidden');
+    }
+
+    function togglePass(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      if (el.type === 'password') {
+        el.type = 'text';
+        btn.textContent = 'Sembunyi';
+      } else {
+        el.type = 'password';
+        btn.textContent = 'Lihat';
+      }
+    }
+
+    function handleRegisterAccount(event) {
+      event.preventDefault();
+      hideAlert();
+
+      const name = document.getElementById('regName').value.trim();
+      const className = document.getElementById('regClass').value.trim() || 'VIII';
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+
+      if (!name || !username || !password) {
+        showAlert('Lengkapi nama, kelas, username, dan kata sandi.', 'warning');
+        return;
+      }
+
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      if (users.some((u) => u.username.toLowerCase() === username)) {
+        showAlert('Username sudah digunakan. Silakan pilih username lain.', 'warning');
+        return;
+      }
+
+      users.push({
+        id: 'u-' + Date.now(),
+        username,
+        password,
+        name,
+        role: 'teacher',
+        className,
+        active: true,
+        verified: true
+      });
+      writeJson(STORAGE_KEYS.USERS, users);
+
+      document.getElementById('regName').value = '';
+      document.getElementById('regUsername').value = '';
+      document.getElementById('regPassword').value = '';
+      document.getElementById('teacherUsername').value = username;
+      closeRegisterSection();
+      showAlert(`Akun guru "${username}" berhasil didaftarkan. Silakan login menggunakan username dan kata sandi Anda.`, 'success');
+    }
+
+    function handleRoleLogin(event, expectedRole) {
+      event.preventDefault();
+      hideAlert();
+
+      const usernameEl = document.getElementById(expectedRole === 'teacher' ? 'teacherUsername' : 'studentUsername');
+      const passwordEl = document.getElementById(expectedRole === 'teacher' ? 'teacherPassword' : 'studentPassword');
+      const username = (usernameEl?.value || '').trim().toLowerCase();
+      const password = passwordEl?.value || '';
+
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const user = users.find((u) => u.username.toLowerCase() === username);
+
+      if (!user) {
+        showAlert('Username tidak ditemukan. Periksa kembali atau daftar akun terlebih dahulu.', 'error');
+        return;
+      }
+      if (user.role !== expectedRole) {
+        showAlert(
+          expectedRole === 'teacher'
+            ? 'Akun tersebut bukan akun guru. Gunakan kotak Login Siswa.'
+            : 'Akun tersebut bukan akun siswa. Gunakan kotak Login Guru.',
+          'warning'
+        );
+        return;
+      }
+      if (user.active === false) {
+        showAlert('Akun ini sedang dinonaktifkan oleh guru.', 'warning');
+        return;
+      }
+      if (user.password && user.password !== password) {
+        showAlert('Kata sandi tidak sesuai.', 'error');
+        return;
+      }
+
+      state.currentUser = user;
+      writeJson(STORAGE_KEYS.SESSION, { username: user.username, role: user.role });
+      updateNavbarUI();
+
+      if (expectedRole === 'teacher') {
+        openTeacherDashboard(user);
+      } else {
+        openStudentDashboard(user);
+      }
+    }
+
+    function handleLogout() {
+      state.currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      updateNavbarUI();
+      goHome();
+      showAlert('Kamu sudah keluar. Silakan login kembali dari beranda.', 'info');
+    }
+
+    async function syncEssaysFromSupabaseMergeLocal() {
+      const remoteEssays = await ambilSemuaUraianSupabase();
+      if (!Array.isArray(remoteEssays)) return;
+
+      const localEssays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const mergedMap = new Map();
+
+      localEssays.forEach((item) => {
+        mergedMap.set(item.id, item);
+      });
+
+      remoteEssays.forEach((remoteItem) => {
+        const localItem = mergedMap.get(remoteItem.id);
+        mergedMap.set(remoteItem.id, {
+          ...remoteItem,
+          photoDataUrl: localItem?.photoDataUrl || remoteItem.photoDataUrl || '',
+          photoName: localItem?.photoName || remoteItem.photoName || ''
+        });
+      });
+
+      const mergedList = Array.from(mergedMap.values()).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+      writeJson(STORAGE_KEYS.ESSAYS, mergedList);
+    }
+
+    async function openStudentDashboard(user) {
+      hideAllViews();
+      document.getElementById('viewStudent').classList.remove('hidden');
+      document.getElementById('stuNameDisplay').textContent = user.name || 'Sobat MathSpace';
+      document.getElementById('stuClassBadge').textContent = user.className || 'VIII A';
+      await syncEssaysFromSupabaseMergeLocal();
+      updateStudentProgress();
+      openStudentSection(state.studentSection || 'materi');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function openTeacherDashboard(user) {
+      hideAllViews();
+      document.getElementById('viewTeacher').classList.remove('hidden');
+      document.getElementById('teaNameDisplay').textContent = user.name || '';
+      await syncEssaysFromSupabaseMergeLocal();
+      updateTeacherSummary();
+      openTeacherSection(state.teacherSection || 'students');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getStudentLearnedMaterialIds(username) {
+      const progressMap = readJson(STORAGE_KEYS.MATERIAL_PROGRESS, {});
+      const list = progressMap[username];
+      return Array.isArray(list) ? list : [];
+    }
+
+    function markMaterialStudied(materialId) {
+      const uname = state.currentUser?.username;
+      if (!uname) return;
+
+      const progressMap = readJson(STORAGE_KEYS.MATERIAL_PROGRESS, {});
+      const currentList = Array.isArray(progressMap[uname]) ? progressMap[uname] : [];
+      if (!currentList.includes(materialId)) {
+        currentList.push(materialId);
+        progressMap[uname] = currentList;
+        writeJson(STORAGE_KEYS.MATERIAL_PROGRESS, progressMap);
+      }
+
+      updateStudentProgress();
+      renderStudentMaterials(document.getElementById('studentPanel'));
+      showAlert('Materi ditandai sebagai "Sudah Dipelajari".', 'success');
+    }
+
+    function updateStudentProgress() {
+      const scores = readJson(STORAGE_KEYS.MCQ_SCORES, {});
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      const uname = state.currentUser?.username || '';
+      const myEssays = essays.filter((e) => e.studentUsername === uname);
+      const hasMcq = typeof scores[uname] === 'number';
+      const learnedIds = getStudentLearnedMaterialIds(uname);
+      const learnedCount = materials.filter((m) => learnedIds.includes(m.id)).length;
+      const matRatio = materials.length > 0 ? learnedCount / materials.length : 0;
+
+      let pct = Math.round(matRatio * 30);
+      if (hasMcq) pct += 35;
+      pct += Math.min(35, myEssays.length * 7);
+      pct = Math.min(100, pct);
+
+      document.getElementById('stuProgressText').textContent = `${pct}%`;
+      document.getElementById('stuProgressBar').style.width = `${pct}%`;
+      document.getElementById('stuBadgeText').innerHTML =
+        pct >= 75
+          ? '&#127942; Lencana: Ahli Persamaan Linear'
+          : '&#11088; Lencana: Penjelajah Aljabar Pemula';
+    }
+
+    function openStudentSection(section) {
+      state.studentSection = section;
+      ['materi', 'game', 'mcq', 'essay'].forEach((key) => {
+        const btn = document.getElementById(`stuMenu${key.charAt(0).toUpperCase() + key.slice(1)}`);
+        if (btn) btn.classList.toggle('active', key === section);
+      });
+
+      const panel = document.getElementById('studentPanel');
+      if (section === 'materi') renderStudentMaterials(panel);
+      else if (section === 'game') renderScaleGame(panel);
+      else if (section === 'mcq') renderMcqSection(panel);
+      else if (section === 'essay') renderEssaySection(panel);
+    }
+
+    function renderPdfDownloadLink(material) {
+      if (!material.pdfDataUrl) {
+        return `<span style="color:var(--muted); font-size:0.82rem;">Tidak ada lampiran file PDF</span>`;
+      }
+      const safeName = (material.pdfName || 'materi-plsv.pdf').replace(/"/g, '');
+      return `
+        <a href="${material.pdfDataUrl}" download="${escapeHtml(safeName)}" class="btn btn-primary btn-sm">
+          &#11015;&#65039; Unduh PDF (${escapeHtml(safeName)})
+        </a>
+      `;
+    }
+
+    function renderStudentMaterials(panel) {
+      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      const uname = state.currentUser?.username || '';
+      const learnedIds = getStudentLearnedMaterialIds(uname);
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>Materi &amp; Modul PDF PLSV Kelas VIII</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Baca ringkasan konsep PLSV, unduh file PDF materi, dan tandai materi yang sudah dipelajari.</p>
+          </div>
+        </div>
+        ${materials.map((m, idx) => {
+          const isStudied = learnedIds.includes(m.id);
+          return `
+            <div class="topic-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                <div class="badge-pill" style="margin-bottom:0;">Modul ${idx + 1}</div>
+                <span class="chip ${isStudied ? 'chip-verified' : 'chip-pending'}">${isStudied ? 'Sudah Dipelajari' : 'Belum Dipelajari'}</span>
+              </div>
+              <h4 style="font-size:1.1rem; margin-bottom:6px;">${escapeHtml(m.title)}</h4>
+              <p style="color:var(--text); font-size:0.95rem;">${escapeHtml(m.summary)}</p>
+              <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                ${renderPdfDownloadLink(m)}
+                <button type="button" class="btn ${isStudied ? 'btn-outline' : 'btn-mint'} btn-sm" onclick="markMaterialStudied('${escapeHtml(m.id)}')">
+                  Sudah Dipelajari
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderScaleGame(panel) {
+      const lvl = SCALE_LEVELS[state.scaleIndex % SCALE_LEVELS.length];
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>Game Timbangan Aljabar PLSV</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Atur nilai <strong>x</strong> agar kedua ruas persamaan bernilai sama.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="nextScaleLevel()">Soal Berikutnya &rarr;</button>
+        </div>
+        <div class="scale-arena">
+          <div class="badge-pill">Level ${(state.scaleIndex % SCALE_LEVELS.length) + 1} dari ${SCALE_LEVELS.length}</div>
+          <div class="scale-pans">
+            <div class="pan">Ruas Kiri<br/><span style="color:var(--primary);">${escapeHtml(lvl.left)}</span></div>
+            <div style="font-size:1.6rem; font-weight:800; color:var(--secondary);">=</div>
+            <div class="pan">Ruas Kanan<br/><span style="color:var(--secondary);">${escapeHtml(lvl.right)}</span></div>
+          </div>
+          <div style="max-width:320px; margin:0 auto;">
+            <label for="scaleGuessInput" style="display:block; font-weight:800; margin-bottom:8px;">
+              Tebak nilai x: <span id="scaleGuessLabel" style="color:var(--primary); font-size:1.15rem;">${state.scaleGuess}</span>
+            </label>
+            <input id="scaleGuessInput" type="range" min="-5" max="15" value="${state.scaleGuess}" oninput="onScaleSliderChange(this.value)" />
+            <div style="margin-top:14px;">
+              <button type="button" class="btn btn-mint" onclick="checkScaleAnswer()">Periksa Keseimbangan</button>
+            </div>
+          </div>
+          <div id="scaleFeedback" style="margin-top:14px; font-weight:800;"></div>
+        </div>
+      `;
+    }
+
+    function onScaleSliderChange(val) {
+      state.scaleGuess = Number(val);
+      const lbl = document.getElementById('scaleGuessLabel');
+      if (lbl) lbl.textContent = String(state.scaleGuess);
+    }
+
+    function checkScaleAnswer() {
+      const lvlIndex = state.scaleIndex % SCALE_LEVELS.length;
+      const lvl = SCALE_LEVELS[lvlIndex];
+      const fb = document.getElementById('scaleFeedback');
+      if (state.scaleGuess === lvl.answer) {
+        fb.style.color = '#065f46';
+        fb.textContent = `Tepat sekali! Untuk x = ${lvl.answer}, kedua ruas seimbang.`;
+        state.scaleSolvedLevels[lvlIndex] = true;
+
+        const uname = state.currentUser?.username;
+        if (uname) {
+          const solvedCount = Object.keys(state.scaleSolvedLevels).filter((k) => state.scaleSolvedLevels[k]).length;
+          const gameScore = Math.round((solvedCount / SCALE_LEVELS.length) * 100);
+          const gameScores = readJson(STORAGE_KEYS.GAME_SCORES, {});
+          const prev = typeof gameScores[uname] === 'number' ? gameScores[uname] : 0;
+          gameScores[uname] = Math.max(prev, gameScore);
+          writeJson(STORAGE_KEYS.GAME_SCORES, gameScores);
+          updateTeacherSummary();
+        }
+      } else {
+        fb.style.color = '#b91c1c';
+        fb.textContent = `Belum seimbang untuk x = ${state.scaleGuess}. Coba sesuaikan kembali nilai x.`;
+      }
+    }
+
+    function nextScaleLevel() {
+      state.scaleIndex += 1;
+      state.scaleGuess = 0;
+      renderScaleGame(document.getElementById('studentPanel'));
+    }
+
+    function renderMcqSection(panel) {
+      const showExp = Boolean(readJson(STORAGE_KEYS.SHOW_EXP, true));
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>Latihan Pilihan Ganda PLSV (10 Soal)</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Pilih jawaban terbaik lalu klik <strong>Kumpulkan Jawaban PG</strong>.</p>
+          </div>
+        </div>
+        ${PLSV_MCQS.map((q, idx) => {
+          const picked = state.mcqAnswers[q.id];
+          return `
+            <div class="topic-card">
+              <div style="font-weight:800; margin-bottom:10px;">${idx + 1}. ${escapeHtml(q.question)}</div>
+              ${q.options.map((opt, optIdx) => {
+                const isSelected = picked === optIdx;
+                return `
+                  <button type="button" class="option-btn ${isSelected ? 'selected' : ''}" onclick="selectMcqOption(${q.id}, ${optIdx})">
+                    ${String.fromCharCode(65 + optIdx)}. ${escapeHtml(opt)}
+                  </button>
+                `;
+              }).join('')}
+              ${(state.mcqSubmitted && showExp) ? `
+                <div class="exp-box">
+                  <strong>Pembahasan:</strong> ${escapeHtml(q.explanation)}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+        <div class="score-summary-bar">
+          <div>
+            <div style="font-size:0.84rem; opacity:0.85;">Skor Pilihan Ganda</div>
+            <div id="mcqScoreText" style="font-size:1.25rem; font-weight:800;">
+              ${state.mcqSubmitted ? `${state.mcqScore} / 100` : 'Belum dikumpulkan'}
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetMcq()">Ulangi</button>
+            <button type="button" class="btn btn-mint" onclick="submitMcq()">Kumpulkan Jawaban PG</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMcqOption(questionId, optIdx) {
+      state.mcqAnswers[questionId] = optIdx;
+      renderMcqSection(document.getElementById('studentPanel'));
+    }
+
+    function resetMcq() {
+      state.mcqAnswers = {};
+      state.mcqSubmitted = false;
+      state.mcqScore = 0;
+      renderMcqSection(document.getElementById('studentPanel'));
+    }
+
+    function submitMcq() {
+      let correct = 0;
+      PLSV_MCQS.forEach((q) => {
+        if (state.mcqAnswers[q.id] === q.answer) correct += 1;
+      });
+      state.mcqScore = Math.round((correct / PLSV_MCQS.length) * 100);
+      state.mcqSubmitted = true;
+
+      const scores = readJson(STORAGE_KEYS.MCQ_SCORES, {});
+      const uname = state.currentUser?.username;
+      if (uname) {
+        scores[uname] = state.mcqScore;
+        writeJson(STORAGE_KEYS.MCQ_SCORES, scores);
+      }
+
+      updateStudentProgress();
+      updateTeacherSummary();
+      renderMcqSection(document.getElementById('studentPanel'));
+      showAlert(`Jawaban PG terkumpul! Benar ${correct} dari ${PLSV_MCQS.length} soal (Skor: ${state.mcqScore}).`, 'success');
+    }
+
+    function renderEssaySection(panel) {
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const uname = state.currentUser?.username || '';
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>Latihan Uraian PLSV (5 Soal)</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Tulis langkah penyelesaian dan/atau unggah foto tulisan tangan, lalu kirim ke daftar pemeriksaan guru.</p>
+          </div>
+        </div>
+        ${PLSV_ESSAYS.map((item) => {
+          const draft = state.essayDrafts[item.id] || { text: '', photoDataUrl: '', photoName: '', photoRemoved: false };
+          const saved = essays.find((e) => e.studentUsername === uname && Number(e.questionId) === Number(item.id));
+          const currentPhoto = draft.photoRemoved ? '' : (draft.photoDataUrl || saved?.photoDataUrl || '');
+
+          return `
+            <div class="topic-card">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                <div style="font-weight:800;">Soal ${item.id}. ${escapeHtml(item.question)}</div>
+                ${saved ? `<span class="chip ${saved.status === 'verified' ? 'chip-verified' : 'chip-pending'}">${saved.status === 'verified' ? `Tervalidasi (Skor ${saved.score}/4)` : 'Menunggu Validasi Guru'}</span>` : ''}
+              </div>
+              <textarea rows="3" placeholder="Tulis langkah penyelesaianmu di sini..." oninput="onEssayTextChange(${item.id}, this.value)">${escapeHtml(draft.text !== undefined && draft.text !== '' ? draft.text : (saved?.answerText || ''))}</textarea>
+              <div class="upload-box">
+                <label for="essayPhoto_${item.id}" style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:6px;">
+                  Unggah Foto Tulisan Tangan (Opsional, maks. 2 MB)
+                </label>
+                <input id="essayPhoto_${item.id}" type="file" accept="image/*" onchange="onEssayPhotoChange(${item.id}, this)" />
+                ${currentPhoto ? `
+                  <div class="photo-preview-wrap">
+                    <img src="${currentPhoto}" alt="Foto Jawaban Uraian" class="photo-preview-img" onclick="openPhotoLightbox(this.src)" />
+                    <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">Klik gambar untuk memperbesar</div>
+                    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="triggerReplaceEssayPhoto(${item.id})">Ganti Foto</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="deleteEssayPhoto(${item.id})">Hapus Foto</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+              ${saved?.feedback ? `
+                <div class="exp-box" style="margin-top:10px;">
+                  <strong>Catatan Guru:</strong> ${escapeHtml(saved.feedback)}
+                </div>
+              ` : ''}
+              <div style="margin-top:12px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="submitEssayItem(${item.id})">Kirim Jawaban Uraian ${item.id}</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function onEssayTextChange(qId, val) {
+      if (!state.essayDrafts[qId]) state.essayDrafts[qId] = { text: '', photoDataUrl: '', photoName: '', photoRemoved: false };
+      state.essayDrafts[qId].text = val;
+    }
+
+    function triggerReplaceEssayPhoto(qId) {
+      const inputEl = document.getElementById(`essayPhoto_${qId}`);
+      if (inputEl) inputEl.click();
+    }
+
+    function deleteEssayPhoto(qId) {
+      const confirmed = confirm('Apakah Anda yakin ingin menghapus foto jawaban yang sudah diunggah?');
+      if (!confirmed) return;
+
+      if (!state.essayDrafts[qId]) {
+        state.essayDrafts[qId] = { text: '', photoDataUrl: '', photoName: '', photoRemoved: true };
+      } else {
+        state.essayDrafts[qId].photoDataUrl = '';
+        state.essayDrafts[qId].photoName = '';
+        state.essayDrafts[qId].photoRemoved = true;
+      }
+
+      const inputEl = document.getElementById(`essayPhoto_${qId}`);
+      if (inputEl) inputEl.value = '';
+
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const uname = state.currentUser?.username || '';
+      const updated = essays.map((e) => (
+        e.studentUsername === uname && Number(e.questionId) === Number(qId)
+          ? { ...e, photoDataUrl: '', photoName: '' }
+          : e
+      ));
+      writeJson(STORAGE_KEYS.ESSAYS, updated);
+
+      renderEssaySection(document.getElementById('studentPanel'));
+      showAlert('Foto jawaban uraian dihapus.', 'info');
+    }
+
+    async function onEssayPhotoChange(qId, inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      if (file.size > MAX_PHOTO_BYTES) {
+        showAlert('Ukuran foto maksimal 2 MB.', 'warning');
+        inputEl.value = '';
+        return;
+      }
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        if (!state.essayDrafts[qId]) state.essayDrafts[qId] = { text: '', photoDataUrl: '', photoName: '', photoRemoved: false };
+        state.essayDrafts[qId].photoDataUrl = dataUrl;
+        state.essayDrafts[qId].photoName = file.name;
+        state.essayDrafts[qId].photoRemoved = false;
+        renderEssaySection(document.getElementById('studentPanel'));
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    }
+
+    async function submitEssayItem(qId) {
+      const draft = state.essayDrafts[qId] || {};
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const user = state.currentUser;
+      if (!user) return;
+
+      const existing = essays.find((e) => e.studentUsername === user.username && Number(e.questionId) === Number(qId));
+      const answerText = (draft.text !== undefined && draft.text !== '' ? draft.text : (existing?.answerText || '')).trim();
+      const photoDataUrl = draft.photoRemoved ? '' : (draft.photoDataUrl || existing?.photoDataUrl || '');
+      const photoName = draft.photoRemoved ? '' : (draft.photoName || existing?.photoName || '');
+
+      if (!answerText && !photoDataUrl) {
+        showAlert('Isi jawaban teks atau unggah foto tulisan tangan terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const record = {
+        id: existing?.id || `ess_${user.username}_q${qId}_${Date.now()}`,
+        studentUsername: user.username,
+        studentName: user.name,
+        className: user.className || 'VIII A',
+        questionId: Number(qId),
+        answerText,
+        photoDataUrl,
+        photoName,
+        status: 'pending',
+        score: null,
+        feedback: '',
+        createdAt: new Date().toLocaleString('id-ID')
+      };
+
+      const nextEssays = essays.filter((e) => !(e.studentUsername === user.username && Number(e.questionId) === Number(qId)));
+      nextEssays.unshift(record);
+      writeJson(STORAGE_KEYS.ESSAYS, nextEssays);
+
+      const synced = await kirimUraianSupabase(record);
+
+      updateStudentProgress();
+      updateTeacherSummary();
+      renderEssaySection(document.getElementById('studentPanel'));
+      showAlert(
+        synced
+          ? `Jawaban uraian soal nomor ${qId} tersimpan dan tersinkronisasi ke Supabase.`
+          : `Jawaban uraian soal nomor ${qId} tersimpan di browser (cek koneksi/konfigurasi Supabase untuk sinkronisasi online).`,
+        synced ? 'success' : 'info'
+      );
+    }
+
+    function updateTeacherSummary() {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const students = users.filter((u) => u.role === 'student');
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const pendingCount = essays.filter((e) => e.status !== 'verified').length;
+      const el = document.getElementById('teacherStatsText');
+      if (el) {
+        el.textContent = `${students.length} Siswa Terdaftar • ${essays.length} Kiriman Uraian • ${pendingCount} Menunggu Validasi`;
+      }
+    }
+
+    function openTeacherSection(section) {
+      state.teacherSection = section;
+      ['students', 'content', 'grading', 'report'].forEach((key) => {
+        const btn = document.getElementById(`teaMenu${key.charAt(0).toUpperCase() + key.slice(1)}`);
+        if (btn) btn.classList.toggle('active', key === section);
+      });
+
+      const panel = document.getElementById('teacherPanel');
+      if (section === 'students') renderTeacherStudents(panel);
+      else if (section === 'content') renderTeacherContent(panel);
+      else if (section === 'grading') renderTeacherGrading(panel);
+      else if (section === 'report') renderTeacherReport(panel);
+    }
+
+    function renderTeacherStudents(panel) {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const students = users.filter((u) => u.role === 'student');
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>1. Kelola Peserta Didik</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Tambah akun siswa baru, kelola keaktifan akun, atau hapus akun siswa di <code>localStorage</code>.</p>
+          </div>
+        </div>
+        <form onsubmit="handleAddStudent(event)" class="topic-card" style="margin-bottom:20px;">
+          <h4 style="margin-bottom:12px;">Tambah Akun Siswa Baru</h4>
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newStuName">Nama Lengkap</label>
+              <input id="newStuName" type="text" required placeholder="Contoh: Citra Kirana" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newStuClass">Kelas</label>
+              <input id="newStuClass" type="text" value="VIII A" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newStuUser">Username</label>
+              <input id="newStuUser" type="text" required placeholder="Contoh: citra.viii" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newStuPass">Kata Sandi</label>
+              <input id="newStuPass" type="text" required placeholder="Masukkan kata sandi" />
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="submit" class="btn btn-primary btn-sm">+ Tambah Siswa</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Siswa</th>
+                <th>Username</th>
+                <th>Kelas</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${students.map((s) => `
+                <tr>
+                  <td><strong>${escapeHtml(s.name)}</strong></td>
+                  <td><code>${escapeHtml(s.username)}</code></td>
+                  <td>${escapeHtml(s.className || 'VIII')}</td>
+                  <td><span class="chip ${s.active !== false ? 'chip-verified' : 'chip-inactive'}">${s.active !== false ? 'Aktif' : 'Nonaktif'}</span></td>
+                  <td style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleStudentActive('${escapeHtml(s.username)}')">
+                      ${s.active !== false ? 'Nonaktifkan' : 'Aktifkan'}
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteStudentAccount('${escapeHtml(s.username)}')">
+                      Hapus
+                    </button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function handleAddStudent(event) {
+      event.preventDefault();
+      const name = document.getElementById('newStuName').value.trim();
+      const className = document.getElementById('newStuClass').value.trim() || 'VIII A';
+      const username = document.getElementById('newStuUser').value.trim().toLowerCase();
+      const password = document.getElementById('newStuPass').value;
+
+      if (!name || !username || !password) return;
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      if (users.some((u) => u.username.toLowerCase() === username)) {
+        showAlert('Username sudah terdaftar.', 'warning');
+        return;
+      }
+
+      users.push({
+        id: 'u-' + Date.now(),
+        username,
+        password,
+        name,
+        role: 'student',
+        className,
+        active: true,
+        verified: true
+      });
+      writeJson(STORAGE_KEYS.USERS, users);
+      updateTeacherSummary();
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+      showAlert(`Akun siswa ${name} (${username}) berhasil dibuat.`, 'success');
+    }
+
+    function toggleStudentActive(username) {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const updated = users.map((u) => (u.username === username ? { ...u, active: u.active === false ? true : false } : u));
+      writeJson(STORAGE_KEYS.USERS, updated);
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+    }
+
+    function deleteStudentAccount(username) {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const target = users.find((u) => u.username === username && u.role === 'student');
+      if (!target) return;
+
+      const confirmed = confirm(`Apakah Anda yakin ingin menghapus akun peserta didik "${target.name}" (${target.username})?`);
+      if (!confirmed) return;
+
+      const remainingUsers = users.filter((u) => !(u.username === username && u.role === 'student'));
+      writeJson(STORAGE_KEYS.USERS, remainingUsers);
+
+      if (state.selectedReportStudent === username) {
+        state.selectedReportStudent = '';
+      }
+
+      updateTeacherSummary();
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+      showAlert(`Akun peserta didik ${target.name} (${target.username}) telah dihapus.`, 'success');
+    }
+
+    function renderTeacherContent(panel) {
+      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const students = users.filter((u) => u.role === 'student');
+      const progressMap = readJson(STORAGE_KEYS.MATERIAL_PROGRESS, {});
+      const showExp = Boolean(readJson(STORAGE_KEYS.SHOW_EXP, true));
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>2. Kelola Materi &amp; Modul PDF PLSV</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Tambahkan ringkasan materi, file PDF (maks. 1,5 MB), dan pantau status belajar siswa.</p>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:0.86rem; cursor:pointer;">
+            <input type="checkbox" style="width:auto;" ${showExp ? 'checked' : ''} onchange="toggleShowExplanation(this.checked)" />
+            Tampilkan pembahasan PG ke siswa
+          </label>
+        </div>
+
+        <form onsubmit="handleAddMaterial(event)" class="topic-card" style="margin-bottom:20px;">
+          <h4 style="margin-bottom:12px;">Tambah Materi &amp; File PDF</h4>
+          <div class="form-group">
+            <label for="matTitle">Judul Materi</label>
+            <input id="matTitle" type="text" required placeholder="Contoh: LKPD Persamaan Linear Satu Variabel" />
+          </div>
+          <div class="form-group">
+            <label for="matSummary">Ringkasan Materi</label>
+            <textarea id="matSummary" rows="2" required placeholder="Tuliskan ringkasan materi atau petunjuk modul PDF..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="matPdf">File PDF Materi (Opsional, maks. 1,5 MB)</label>
+            <input id="matPdf" type="file" accept=".pdf,application/pdf" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">+ Simpan Materi</button>
+        </form>
+
+        <h4 style="margin-bottom:10px;">Daftar Materi Tersimpan (${materials.length})</h4>
+        ${materials.map((m) => {
+          const studiedStudents = students.filter((s) => Array.isArray(progressMap[s.username]) && progressMap[s.username].includes(m.id));
+          const unstudiedStudents = students.filter((s) => !Array.isArray(progressMap[s.username]) || !progressMap[s.username].includes(m.id));
+
+          return `
+            <div class="topic-card">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                <div>
+                  <h4 style="font-size:1rem;">${escapeHtml(m.title)}</h4>
+                  <p style="color:var(--muted); font-size:0.9rem; margin-top:4px;">${escapeHtml(m.summary)}</p>
+                  <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    ${renderPdfDownloadLink(m)}
+                  </div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial('${escapeHtml(m.id)}')">Hapus</button>
+              </div>
+              <div class="rubric-box" style="margin-top:12px; margin-bottom:0;">
+                <div><strong>Sudah Dipelajari (${studiedStudents.length}):</strong> ${studiedStudents.length > 0 ? studiedStudents.map((s) => `${escapeHtml(s.name)} (${escapeHtml(s.username)})`).join(', ') : 'Belum ada'}</div>
+                <div style="margin-top:4px;"><strong>Belum Dipelajari (${unstudiedStudents.length}):</strong> ${unstudiedStudents.length > 0 ? unstudiedStudents.map((s) => `${escapeHtml(s.name)} (${escapeHtml(s.username)})`).join(', ') : 'Semua siswa sudah mempelajari'}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    async function handleAddMaterial(event) {
+      event.preventDefault();
+      const title = document.getElementById('matTitle').value.trim();
+      const summary = document.getElementById('matSummary').value.trim();
+      const fileInput = document.getElementById('matPdf');
+      const file = fileInput?.files?.[0] || null;
+
+      if (!title || !summary) return;
+
+      let pdfName = '';
+      let pdfDataUrl = '';
+
+      if (file) {
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+          showAlert('File lampiran harus berformat PDF (.pdf).', 'warning');
+          return;
+        }
+        if (file.size > MAX_PDF_BYTES) {
+          showAlert('Ukuran file PDF maksimal 1,5 MB agar aman disimpan di localStorage.', 'warning');
+          return;
+        }
+        try {
+          pdfName = file.name;
+          pdfDataUrl = await readFileAsDataUrl(file);
+        } catch (err) {
+          showAlert(err.message, 'error');
+          return;
+        }
+      }
+
+      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      materials.unshift({
+        id: 'mat_' + Date.now(),
+        title,
+        summary,
+        pdfName,
+        pdfDataUrl
+      });
+
+      try {
+        writeJson(STORAGE_KEYS.MATERIALS, materials);
+      } catch (e) {
+        showAlert('Penyimpanan localStorage penuh. Hapus materi lama atau pilih file PDF yang lebih kecil.', 'error');
+        return;
+      }
+
+      renderTeacherContent(document.getElementById('teacherPanel'));
+      showAlert('Materi berhasil ditambahkan dan siap diunduh siswa.', 'success');
+    }
+
+    function deleteMaterial(id) {
+      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      const filtered = materials.filter((m) => m.id !== id);
+      writeJson(STORAGE_KEYS.MATERIALS, filtered);
+      renderTeacherContent(document.getElementById('teacherPanel'));
+      showAlert('Materi dihapus.', 'info');
+    }
+
+    function toggleShowExplanation(checked) {
+      writeJson(STORAGE_KEYS.SHOW_EXP, Boolean(checked));
+      showAlert(`Pengaturan pembahasan PG ${checked ? 'diaktifkan' : 'disembunyikan'}.`, 'info');
+    }
+
+    function renderTeacherGrading(panel) {
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>3. Pemeriksaan &amp; Validasi Jawaban Uraian</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Beri skor rubrik (0&ndash;4) dan catatan umpan balik untuk setiap jawaban siswa.</p>
+          </div>
+        </div>
+        <div class="rubric-box">
+          <strong>Panduan Rubrik Skor Uraian (0&ndash;4):</strong>
+          <ul>
+            <li><strong>4:</strong> Pemahaman konsep tepat, langkah penyelesaian runtut &amp; benar, hasil akhir tepat.</li>
+            <li><strong>3:</strong> Pemahaman konsep &amp; langkah utama benar, ada sedikit kekeliruan kecil/penulisan.</li>
+            <li><strong>2:</strong> Memahami sebagian konsep, langkah penyelesaian belum lengkap atau kurang tepat.</li>
+            <li><strong>1:</strong> Jawaban sangat minim atau langkah tidak sesuai konsep PLSV.</li>
+            <li><strong>0:</strong> Tidak menjawab / tidak relevan.</li>
+          </ul>
+        </div>
+        ${essays.length === 0 ? `
+          <p style="color:var(--muted); padding:14px 0;">Belum ada kiriman jawaban uraian dari siswa.</p>
+        ` : essays.map((item) => `
+          <div class="topic-card">
+            <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+              <div>
+                <strong>${escapeHtml(item.studentName)}</strong> (<code>${escapeHtml(item.studentUsername)}</code> &bull; ${escapeHtml(item.className || 'VIII')})
+                <div style="font-size:0.84rem; color:var(--muted);">Soal Uraian #${escapeHtml(item.questionId)} &bull; ${escapeHtml(item.createdAt || '')}</div>
+              </div>
+              <span class="chip ${item.status === 'verified' ? 'chip-verified' : 'chip-pending'}">
+                ${item.status === 'verified' ? `Tervalidasi (${item.score}/4)` : 'Menunggu Validasi'}
+              </span>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; font-size:0.94rem;">
+              ${item.answerText ? escapeHtml(item.answerText) : '<em style="color:var(--muted);">Tidak ada jawaban teks.</em>'}
+            </div>
+            ${item.photoDataUrl ? `
+              <div class="photo-preview-wrap" style="margin-bottom:12px;">
+                <img src="${item.photoDataUrl}" alt="Foto Jawaban Siswa" class="photo-preview-img" onclick="openPhotoLightbox(this.src)" />
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">Klik foto untuk memperbesar</div>
+              </div>
+            ` : ''}
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="score_${escapeHtml(item.id)}">Skor Rubrik (0&ndash;4)</label>
+                <select id="score_${escapeHtml(item.id)}">
+                  ${[0, 1, 2, 3, 4].map((sc) => `<option value="${sc}" ${Number(item.score) === sc ? 'selected' : ''}>${sc}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="fb_${escapeHtml(item.id)}">Catatan / Umpan Balik Guru</label>
+                <input id="fb_${escapeHtml(item.id)}" type="text" value="${escapeHtml(item.feedback || '')}" placeholder="Tulis umpan balik singkat..." />
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn btn-mint btn-sm" onclick="verifyEssay('${escapeHtml(item.id)}')">Simpan &amp; Validasi Nilai</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    async function verifyEssay(essayId) {
+      const scoreEl = document.getElementById(`score_${essayId}`);
+      const fbEl = document.getElementById(`fb_${essayId}`);
+      const score = Number(scoreEl?.value ?? 0);
+      const feedback = (fbEl?.value || '').trim();
+
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const updated = essays.map((e) => (
+        e.id === essayId
+          ? { ...e, score, feedback, status: 'verified' }
+          : e
+      ));
+      writeJson(STORAGE_KEYS.ESSAYS, updated);
+
+      const synced = await updateValidasiUraianSupabase(essayId, score, feedback);
+
+      updateTeacherSummary();
+      updateStudentProgress();
+      renderTeacherGrading(document.getElementById('teacherPanel'));
+      showAlert(
+        synced
+          ? 'Nilai uraian divalidasi dan tersinkronisasi ke Supabase.'
+          : 'Nilai uraian divalidasi di browser (cek koneksi/konfigurasi Supabase untuk sinkronisasi online).',
+        synced ? 'success' : 'info'
+      );
+    }
+
+    function getStudentReportMetrics(student, materials, gameScores, mcqScores, essays, progressMap) {
+      const uname = student.username;
+      const learnedIds = Array.isArray(progressMap[uname]) ? progressMap[uname] : [];
+      const learnedCount = materials.filter((m) => learnedIds.includes(m.id)).length;
+      const materialStatus = materials.length === 0
+        ? 'Belum dikerjakan'
+        : `${learnedCount}/${materials.length} Materi Dipelajari`;
+
+      const gameVal = typeof gameScores[uname] === 'number'
+        ? `${gameScores[uname]} / 100`
+        : 'Belum dikerjakan';
+
+      const mcqVal = typeof mcqScores[uname] === 'number'
+        ? `${mcqScores[uname]} / 100`
+        : 'Belum dikerjakan';
+
+      const studentEssays = essays.filter((e) => e.studentUsername === uname);
+      const verifiedEssays = studentEssays.filter((e) => e.status === 'verified' && typeof e.score === 'number');
+      let essayVal = 'Belum dikerjakan';
+      if (verifiedEssays.length > 0) {
+        const totalScore = verifiedEssays.reduce((sum, item) => sum + Number(item.score), 0);
+        const maxScore = PLSV_ESSAYS.length * 4;
+        essayVal = `${totalScore} / ${maxScore} (${verifiedEssays.length}/${PLSV_ESSAYS.length} tervalidasi)`;
+      } else if (studentEssays.length > 0) {
+        essayVal = `Menunggu penilaian (${studentEssays.length} kiriman)`;
+      }
+
+      return {
+        materialStatus,
+        learnedIds,
+        gameVal,
+        mcqVal,
+        essayVal,
+        studentEssays
+      };
+    }
+
+    function renderTeacherReport(panel) {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const students = users.filter((u) => u.role === 'student');
+      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      const gameScores = readJson(STORAGE_KEYS.GAME_SCORES, {});
+      const mcqScores = readJson(STORAGE_KEYS.MCQ_SCORES, {});
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const progressMap = readJson(STORAGE_KEYS.MATERIAL_PROGRESS, {});
+
+      const selectedUser = students.find((s) => s.username === state.selectedReportStudent) || null;
+      const selectedMetrics = selectedUser
+        ? getStudentReportMetrics(selectedUser, materials, gameScores, mcqScores, essays, progressMap)
+        : null;
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>4. Laporan Hasil Kerja Siswa</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Rekap aktivitas materi, nilai game, nilai pilihan ganda (PG), dan nilai uraian peserta didik.</p>
+          </div>
+          <div style="min-width:240px;">
+            <label for="reportStudentFilter" style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px;">Filter Peserta Didik</label>
+            <select id="reportStudentFilter" onchange="onReportStudentChange(this.value)">
+              <option value="">Semua Peserta Didik</option>
+              ${students.map((s) => `
+                <option value="${escapeHtml(s.username)}" ${state.selectedReportStudent === s.username ? 'selected' : ''}>
+                  ${escapeHtml(s.name)} (${escapeHtml(s.username)})
+                </option>
+              `).join('')}
+            </select>
+          </div>
+        </div>
+
+        ${selectedUser && selectedMetrics ? `
+          <div class="topic-card" style="margin-bottom:20px;">
+            <h4 style="margin-bottom:6px;">Detail Laporan: ${escapeHtml(selectedUser.name)}</h4>
+            <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">
+              Username: <code>${escapeHtml(selectedUser.username)}</code> &bull; Kelas: <strong>${escapeHtml(selectedUser.className || 'VIII')}</strong>
+            </p>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="mini-card">
+                <div style="font-size:0.8rem; color:var(--muted); font-weight:700;">Status Materi</div>
+                <div style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHtml(selectedMetrics.materialStatus)}</div>
+              </div>
+              <div class="mini-card">
+                <div style="font-size:0.8rem; color:var(--muted); font-weight:700;">Nilai Game</div>
+                <div style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHtml(selectedMetrics.gameVal)}</div>
+              </div>
+              <div class="mini-card">
+                <div style="font-size:0.8rem; color:var(--muted); font-weight:700;">Nilai Pilihan Ganda (PG)</div>
+                <div style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHtml(selectedMetrics.mcqVal)}</div>
+              </div>
+              <div class="mini-card">
+                <div style="font-size:0.8rem; color:var(--muted); font-weight:700;">Nilai Uraian</div>
+                <div style="font-size:1rem; font-weight:800; margin-top:4px;">${escapeHtml(selectedMetrics.essayVal)}</div>
+              </div>
+            </div>
+            <div class="rubric-box" style="margin-bottom:0;">
+              <strong>Status Materi Pembelajaran:</strong>
+              <ul style="margin-top:6px;">
+                ${materials.map((m) => {
+                  const done = selectedMetrics.learnedIds.includes(m.id);
+                  return `<li>${escapeHtml(m.title)} — <strong>${done ? 'Sudah Dipelajari' : 'Belum Dipelajari'}</strong></li>`;
+                }).join('')}
+              </ul>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Peserta Didik</th>
+                <th>Kelas</th>
+                <th>Materi</th>
+                <th>Nilai Game</th>
+                <th>Nilai PG</th>
+                <th>Nilai Uraian</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${students.length === 0 ? `
+                <tr><td colspan="6" style="color:var(--muted);">Belum ada data peserta didik.</td></tr>
+              ` : (selectedUser ? [selectedUser] : students).map((s) => {
+                const m = getStudentReportMetrics(s, materials, gameScores, mcqScores, essays, progressMap);
+                return `
+                  <tr>
+                    <td>
+                      <strong>${escapeHtml(s.name)}</strong><br/>
+                      <code style="font-size:0.8rem;">${escapeHtml(s.username)}</code>
+                    </td>
+                    <td>${escapeHtml(s.className || 'VIII')}</td>
+                    <td>${escapeHtml(m.materialStatus)}</td>
+                    <td>${escapeHtml(m.gameVal)}</td>
+                    <td>${escapeHtml(m.mcqVal)}</td>
+                    <td>${escapeHtml(m.essayVal)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function onReportStudentChange(username) {
+      state.selectedReportStudent = username || '';
+      renderTeacherReport(document.getElementById('teacherPanel'));
+    }
+
+    function openPhotoLightbox(src) {
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('photoLightbox').classList.remove('hidden');
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById('photoLightbox').classList.add('hidden');
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureSeedData();
+      updateNavbarUI();
+      goHome();
+    });
+  </script>
+</body>
+</html> 
