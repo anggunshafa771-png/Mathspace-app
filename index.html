@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MathSpace — Explore Math, Enjoy Learning (PLSV Kelas VIII)</title>
+  <title>MathVerse — Explore Math, Enjoy Learning (PLSV Kelas VIII)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --primary: #3b82f6;
@@ -119,6 +123,11 @@
       background: linear-gradient(135deg, var(--primary), var(--secondary));
       color: #fff;
       box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+    }
+    .btn-purple {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.26);
     }
     .btn-teacher {
       background: linear-gradient(135deg, #6d28d9, #4338ca);
@@ -395,6 +404,89 @@
       background: #fafcff;
     }
 
+    .subtopic-mgr-card {
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+
+    .subtopic-mgr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .subtopic-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-order {
+      background: var(--yellow-soft);
+      color: #b45309;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .pill-pub {
+      background: var(--mint-soft);
+      color: #047857;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .pill-draft {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .pill-seed {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .subtopic-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-reader-box {
+      margin-top: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .pdf-reader-frame {
+      width: 100%;
+      height: 420px;
+      border: none;
+      display: block;
+    }
+
     .option-btn {
       width: 100%;
       text-align: left;
@@ -482,16 +574,27 @@
       margin-top: 20px;
     }
 
-    .lightbox-overlay {
+    .lightbox-overlay, .modal-overlay {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(15, 23, 42, 0.86);
+      background: rgba(15, 23, 42, 0.72);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .lightbox-overlay img {
@@ -526,10 +629,136 @@
       font-size: 1.15rem;
     }
 
+    .game-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .mte-hud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mte-stat {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .mte-stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .mte-stat-val { font-family: 'Poppins', sans-serif; font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    .mte-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    .mte-col-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .mte-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+      box-shadow: 0 4px 12px rgba(30, 41, 59, 0.04);
+    }
+
+    .mte-card:hover:not(.matched) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 18px rgba(59, 130, 246, 0.12);
+    }
+
+    .mte-card.selected {
+      border-color: var(--secondary);
+      background: var(--secondary-soft);
+      color: #4c1d95;
+      transform: scale(1.01);
+    }
+
+    .mte-card.drag-over {
+      border-style: dashed;
+      border-color: var(--primary-dark);
+      background: #eff6ff;
+    }
+
+    .mte-card.matched {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+      color: #065f46;
+      cursor: default;
+      animation: mtePop 0.36s ease;
+    }
+
+    .mte-card.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: #991b1b;
+      animation: mteShake 0.35s ease;
+    }
+
+    .mte-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #065f46;
+    }
+
+    @keyframes mtePop {
+      0% { transform: scale(0.95); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes mteShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #f8fafc; font-family: 'Poppins', sans-serif; font-size: 0.82rem; color: var(--muted); }
+
+    .student-name-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--primary-dark);
+      cursor: pointer;
+      text-align: left;
+      text-decoration: underline;
+    }
+    .student-name-link:hover { color: var(--secondary); }
+    tr.active-student-row td { background: #f5f3ff; }
 
     .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
     .chip-pending { background: var(--yellow-soft); color: #92400e; }
@@ -539,6 +768,7 @@
     @media (max-width: 820px) {
       .hero { grid-template-columns: 1fr; padding: 24px; }
       .landing-login-grid { grid-template-columns: 1fr; }
+      .mte-board { grid-template-columns: 1fr; }
       .navbar { padding: 12px 16px; }
       .welcome-banner { padding: 22px; }
     }
@@ -549,7 +779,7 @@
     <div class="brand" onclick="goHome()">
       <div class="brand-logo">x=?</div>
       <div>
-        <div class="brand-title">MathSpace</div>
+        <div class="brand-title">MathVerse</div>
         <div class="brand-sub">Explore Math, Enjoy Learning</div>
       </div>
     </div>
@@ -712,7 +942,7 @@
       <div class="welcome-banner">
         <div>
           <div class="badge-pill" style="background:rgba(255,255,255,0.2); color:#fff;">Kelas <span id="stuClassBadge">VIII A</span></div>
-          <h2 style="font-size:1.55rem; margin-bottom:4px;">Halo, <span id="stuNameDisplay">Sobat MathSpace</span>! Siap belajar matematika hari ini?</h2>
+          <h2 style="font-size:1.55rem; margin-bottom:4px;">Halo, <span id="stuNameDisplay">Sobat MathVerse</span>! Siap belajar matematika hari ini?</h2>
           <p style="opacity:0.92; font-size:0.95rem;">Selesaikan materi dan latihan PLSV untuk mengumpulkan bintang pencapaianmu.</p>
         </div>
         <div class="progress-box">
@@ -731,12 +961,12 @@
         <button type="button" id="stuMenuMateri" class="menu-card active" onclick="openStudentSection('materi')">
           <div class="menu-icon" style="background:#dbeafe; color:#1d4ed8;">&#128214;</div>
           <h3>1. Materi PLSV</h3>
-          <p style="color:var(--muted); font-size:0.88rem;">Konsep persamaan linear satu variabel, unduh modul PDF, &amp; langkah penyelesaian.</p>
+          <p style="color:var(--muted); font-size:0.88rem;">Konsep persamaan linear satu variabel &amp; unduh modul PDF.</p>
         </button>
         <button type="button" id="stuMenuGame" class="menu-card" onclick="openStudentSection('game')">
           <div class="menu-icon" style="background:#fef3c7; color:#b45309;">&#9878;&#65039;</div>
           <h3>2. Game Interaktif</h3>
-          <p style="color:var(--muted); font-size:0.88rem;">Tantangan timbangan PLSV: temukan nilai x agar kedua sisi seimbang!</p>
+          <p style="color:var(--muted); font-size:0.88rem;">Tantangan timbangan PLSV &amp; Match the Equation: temukan pasangan tepat!</p>
         </button>
         <button type="button" id="stuMenuMcq" class="menu-card" onclick="openStudentSection('mcq')">
           <div class="menu-icon" style="background:#d1fae5; color:#047857;">&#9989;</div>
@@ -758,7 +988,7 @@
         <div>
           <div class="badge-pill" style="background:rgba(255,255,255,0.2); color:#fff;">Panel Pendidik &bull; PLSV Kelas VIII</div>
           <h2 style="font-size:1.5rem; margin-bottom:4px;">Selamat Datang, <span id="teaNameDisplay">Guru Matematika PLSV</span></h2>
-          <p style="opacity:0.9; font-size:0.94rem;">Kelola akun peserta didik, materi &amp; PDF PLSV, dan validasi nilai uraian.</p>
+          <p style="opacity:0.9; font-size:0.94rem;">Kelola kelas &amp; akun peserta didik, materi &amp; PDF PLSV, dan validasi nilai uraian.</p>
         </div>
         <div class="progress-box">
           <div style="font-size:0.84rem; font-weight:700;">Ringkasan Kelas</div>
@@ -770,28 +1000,77 @@
         <button type="button" id="teaMenuStudents" class="menu-card active" onclick="openTeacherSection('students')">
           <div class="menu-icon" style="background:#dbeafe; color:#1d4ed8;">&#128101;</div>
           <h3>1. Kelola Peserta Didik</h3>
-          <p style="color:var(--muted); font-size:0.88rem;">Buat akun siswa baru, kelola keaktifan, atau hapus akun siswa.</p>
+          <p style="color:var(--muted); font-size:0.88rem;">Kelola kelas, buat akun siswa baru, pindah kelas, kelola keaktifan, atau hapus akun.</p>
         </button>
         <button type="button" id="teaMenuContent" class="menu-card" onclick="openTeacherSection('content')">
           <div class="menu-icon" style="background:#d1fae5; color:#047857;">&#128221;</div>
           <h3>2. Kelola Materi &amp; PDF</h3>
-          <p style="color:var(--muted); font-size:0.88rem;">Tambah materi PLSV, unggah file PDF, dan kelola pembahasan PG.</p>
+          <p style="color:var(--muted); font-size:0.88rem;">Kelola PDF 4 submateri awal, tambah submateri baru, edit, hapus, dan atur publikasi.</p>
         </button>
         <button type="button" id="teaMenuGrading" class="menu-card" onclick="openTeacherSection('grading')">
           <div class="menu-icon" style="background:#ede9fe; color:#6d28d9;">&#128202;</div>
           <h3>3. Pemeriksaan &amp; Validasi Uraian</h3>
-          <p style="color:var(--muted); font-size:0.88rem;">Periksa foto/teks jawaban uraian siswa, beri skor rubrik 0&ndash;4, dan validasi nilai.</p>
+          <p style="color:var(--muted); font-size:0.88rem;">Filter per kelas, periksa foto/teks uraian siswa, beri skor rubrik 0&ndash;4, dan validasi.</p>
         </button>
         <button type="button" id="teaMenuReport" class="menu-card" onclick="openTeacherSection('report')">
           <div class="menu-icon" style="background:#fef3c7; color:#b45309;">&#128203;</div>
           <h3>4. Laporan Hasil Kerja Siswa</h3>
-          <p style="color:var(--muted); font-size:0.88rem;">Pantau progres materi, nilai game, nilai PG, dan nilai uraian per siswa.</p>
+          <p style="color:var(--muted); font-size:0.88rem;">Pantau &amp; unduh laporan per siswa, per kelas, atau seluruh kelas (Excel &amp; PDF).</p>
         </button>
       </div>
 
       <div id="teacherPanel" class="panel"></div>
     </section>
   </main>
+
+  <!-- Modal Tambah / Edit Submateri PLSV -->
+  <div id="subtopicModal" class="modal-overlay hidden" onclick="closeSubtopicModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <h3 id="subtopicModalTitle" style="font-size:1.18rem;">Tambah Submateri PLSV</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSubtopicModal()">Tutup</button>
+      </div>
+      <form onsubmit="handleSaveSubtopicModal(event)">
+        <input type="hidden" id="subtopicEditId" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="subtopicOrderInput">Urutan Submateri</label>
+            <input id="subtopicOrderInput" type="number" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="subtopicPublishedInput">Status Publikasi</label>
+            <select id="subtopicPublishedInput">
+              <option value="true">Dipublikasikan (Tampil ke Siswa)</option>
+              <option value="false">Draf (Disembunyikan dari Siswa)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="subtopicTitleInput">Judul Submateri</label>
+          <input id="subtopicTitleInput" type="text" required placeholder="Contoh: Menyelesaikan PLSV Bentuk Pecahan" />
+        </div>
+        <div class="form-group">
+          <label for="subtopicObjectiveInput">Tujuan Pembelajaran</label>
+          <textarea id="subtopicObjectiveInput" rows="2" required placeholder="Contoh: Peserta didik mampu menyelesaikan PLSV berbentuk pecahan dengan tepat."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="subtopicSummaryInput">Ringkasan Materi (Opsional)</label>
+          <textarea id="subtopicSummaryInput" rows="3" placeholder="Ringkasan konsep yang tampil di halaman materi siswa..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="subtopicPdfInput">File PDF Submateri (Opsional, maks. 1,5 MB)</label>
+          <input id="subtopicPdfInput" type="file" accept=".pdf,application/pdf" />
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeSubtopicModal()">Batal</button>
+          <button type="submit" class="btn btn-purple btn-sm">Simpan Submateri</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Input file tersembunyi untuk Unggah PDF per submateri -->
+  <input id="inlineSubtopicPdfInput" type="file" accept=".pdf,application/pdf" class="hidden" onchange="handleInlineSubtopicPdfUpload(this)" />
 
   <div id="photoLightbox" class="lightbox-overlay hidden" onclick="closePhotoLightbox()">
     <img id="lightboxImg" src="" alt="Perbesar Foto Jawaban Siswa" onclick="event.stopPropagation()" />
@@ -801,23 +1080,32 @@
   </div>
 
   <script>
-    // Ganti dengan Project URL & anon key milik project Supabase kamu
     const SUPABASE_URL ='https://owzbltlngoavnjxzacao.supabase.co';
     const SUPABASE_ANON_KEY ='sb_publishable_xCmOIxSk9jqwal_F-pzwfA_pau8VkU8';
 
     const STORAGE_KEYS = {
       SESSION: 'mathspace_supabase_session_v1',
       USERS: 'mathspace_supabase_users_v1',
+      CLASSES: 'mathverse_classes_v1',
       MATERIALS: 'mathspace_supabase_materials_v1',
+      SUBTOPICS: 'mathverse_plsv_subtopics_v1',
       SHOW_EXP: 'mathspace_supabase_show_exp_v1',
       ESSAYS: 'mathspace_supabase_essays_v1',
       MCQ_SCORES: 'mathspace_supabase_mcq_scores_v1',
+      MCQ_DETAILS: 'mathverse_mcq_details_v1',
       GAME_SCORES: 'mathspace_supabase_game_scores_v1',
+      GAME_HISTORY: 'mathverse_game_history_v1',
       MATERIAL_PROGRESS: 'mathspace_supabase_material_progress_v1'
     };
 
     const MAX_PDF_BYTES = 1.5 * 1024 * 1024;
     const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+
+    const DEFAULT_CLASSES = [
+      { id: 'cls-viii-a', name: 'VIII A', archived: false },
+      { id: 'cls-viii-b', name: 'VIII B', archived: false },
+      { id: 'cls-viii-c', name: 'VIII C', archived: false }
+    ];
 
     const DEFAULT_USERS = [
       {
@@ -858,110 +1146,172 @@
         title: 'Mengenal Variabel, Konstanta, & Bentuk PLSV',
         summary: 'Persamaan Linear Satu Variabel (PLSV) adalah kalimat terbuka dengan tanda sama dengan (=) dan satu variabel berpangkat satu, seperti 2x + 3 = 11.',
         pdfName: '',
-        pdfDataUrl: ''
+        pdfDataUrl: '',
+        allowDownload: true
       },
       {
         id: 'm2',
         title: 'Aturan Kesetaraan & Langkah Penyelesaian',
         summary: 'Kedua ruas persamaan dapat ditambah, dikurangi, dikali, atau dibagi bilangan yang sama tak nol tanpa mengubah penyelesaian.',
         pdfName: '',
-        pdfDataUrl: ''
+        pdfDataUrl: '',
+        allowDownload: true
+      }
+    ];
+
+    const DEFAULT_PLSV_SUBTOPICS = [
+      {
+        id: 'sub_kalimat_terbuka_tertutup',
+        order: 1,
+        title: 'Kalimat Terbuka dan Kalimat Tertutup',
+        objective: 'Peserta didik mampu membedakan kalimat terbuka dan kalimat tertutup serta menjelaskan karakteristik keduanya.',
+        keywords: ['kalimat terbuka', 'kalimat tertutup', 'terbuka', 'tertutup', 'nilai kebenaran', 'benar', 'salah', 'variabel'],
+        summary: 'Kalimat tertutup adalah kalimat yang sudah dapat ditentukan nilai kebenarannya (benar atau salah), sedangkan kalimat terbuka memuat variabel yang belum diketahui nilai kebenarannya sampai variabelnya diganti.',
+        isSeed: true,
+        published: true,
+        pdfName: '',
+        pdfDataUrl: '',
+        allowDownload: true
+      },
+      {
+        id: 'sub_pengertian_plsv',
+        order: 2,
+        title: 'Pengertian Persamaan Linear Satu Variabel (PLSV)',
+        objective: 'Peserta didik mampu mengidentifikasi ciri-ciri PLSV, koefisien, variabel, konstanta, serta membedakannya dari bentuk bukan PLSV.',
+        keywords: ['pengertian', 'plsv', 'persamaan', 'linear', 'satu variabel', 'pangkat satu', 'koefisien', 'konstanta', 'sama dengan'],
+        summary: 'Persamaan Linear Satu Variabel (PLSV) adalah kalimat terbuka yang dihubungkan oleh tanda sama dengan (=) dan hanya memiliki satu variabel berpangkat satu. Bentuk umumnya ax + b = c dengan a ≠ 0.',
+        isSeed: true,
+        published: true,
+        pdfName: '',
+        pdfDataUrl: '',
+        allowDownload: true
+      },
+      {
+        id: 'sub_penyelesaian_plsv',
+        order: 3,
+        title: 'Penyelesaian Persamaan Linear Satu Variabel (PLSV)',
+        objective: 'Peserta didik mampu menentukan penyelesaian PLSV menggunakan aturan kesetaraan dan memeriksa kebenaran hasil substitusi.',
+        keywords: ['penyelesaian', 'menyelesaikan', 'langkah', 'kesetaraan', 'ruas kiri', 'ruas kanan', 'substitusi', 'timbangan', 'x ='],
+        summary: 'Menyelesaikan PLSV berarti mencari nilai variabel yang membuat persamaan bernilai benar dengan menjaga kesetimbangan kedua ruas (menambah, mengurangi, mengali, atau membagi kedua ruas dengan bilangan yang sama tak nol).',
+        isSeed: true,
+        published: true,
+        pdfName: '',
+        pdfDataUrl: '',
+        allowDownload: true
+      },
+      {
+        id: 'sub_penerapan_plsv',
+        order: 4,
+        title: 'Penerapan PLSV dalam Kehidupan Sehari-hari',
+        objective: 'Peserta didik mampu memodelkan masalah kontekstual ke dalam bentuk PLSV dan menyelesaikan soal cerita secara tepat.',
+        keywords: ['penerapan', 'kehidupan sehari-hari', 'sehari-hari', 'model matematika', 'soal cerita', 'harga', 'umur', 'panjang', 'keliling'],
+        summary: 'Dalam soal cerita sehari-hari, besaran yang belum diketahui dimisalkan sebagai variabel (misalnya x), disusun menjadi model PLSV sesuai informasi masalah, lalu diselesaikan untuk menjawab pertanyaan konteks.',
+        isSeed: true,
+        published: true,
+        pdfName: '',
+        pdfDataUrl: '',
+        allowDownload: true
       }
     ];
 
     const PLSV_MCQS = [
       {
         id: 1,
-        question: 'Persamaan di bawah ini yang termasuk Persamaan Linear Satu Variabel (PLSV) adalah...',
-        options: ['x² + 3x = 10', '2x - 5 = 11', 'x + y = 7', '3x + 2 > 8'],
+        question: 'Pernyataan berikut yang termasuk kalimat tertutup adalah ....',
+        options: ['x + 5 = 12', '7 + 3 = 10', '2x − 4 = 8', 'y − 6 = 9'],
         answer: 1,
-        explanation: 'PLSV memiliki satu variabel berpangkat 1 dan tanda sama dengan (=), yaitu 2x - 5 = 11.'
+        explanation: '7 + 3 = 10 adalah kalimat tertutup karena nilai kebenarannya sudah dapat dipastikan (benar).'
       },
       {
         id: 2,
-        question: 'Penyelesaian dari persamaan x + 9 = 16 adalah...',
-        options: ['x = 5', 'x = 6', 'x = 7', 'x = 25'],
+        question: 'Kalimat terbuka adalah kalimat yang ....',
+        options: [
+          'Selalu memiliki nilai kebenaran benar.',
+          'Tidak memiliki tanda sama dengan.',
+          'Memuat variabel sehingga nilai kebenarannya belum dapat ditentukan.',
+          'Selalu memiliki nilai kebenaran salah.'
+        ],
         answer: 2,
-        explanation: 'Kurangkan kedua ruas dengan 9: x = 16 - 9 = 7.'
+        explanation: 'Kalimat terbuka memuat variabel sehingga nilai kebenarannya baru dapat ditentukan setelah variabel diganti.'
       },
       {
         id: 3,
-        question: 'Nilai x yang memenuhi 3x = 24 adalah...',
-        options: ['x = 6', 'x = 7', 'x = 8', 'x = 72'],
-        answer: 2,
-        explanation: 'Bagi kedua ruas dengan 3: x = 24 / 3 = 8.'
+        question: 'Berikut ini yang merupakan Persamaan Linear Satu Variabel (PLSV) adalah ....',
+        options: ['2x + 5 = 15', 'x + y = 10', 'x² + 3 = 12', '3x + 2y = 8'],
+        answer: 0,
+        explanation: '2x + 5 = 15 memuat satu variabel (x) berpangkat satu dan tanda sama dengan (=).'
       },
       {
         id: 4,
-        question: 'Selesaikan persamaan 2x + 4 = 14.',
-        options: ['x = 3', 'x = 4', 'x = 5', 'x = 9'],
-        answer: 2,
-        explanation: '2x + 4 = 14 -> 2x = 10 -> x = 5.'
+        question: 'Pada persamaan 4x + 7 = 19, yang merupakan koefisien dari x adalah ....',
+        options: ['4', '7', '19', '26'],
+        answer: 0,
+        explanation: 'Koefisien dari variabel x pada persamaan 4x + 7 = 19 adalah 4.'
       },
       {
         id: 5,
-        question: 'Jika 5x - 7 = 18, maka nilai x adalah...',
-        options: ['x = 3', 'x = 4', 'x = 5', 'x = 6'],
+        question: 'Penyelesaian dari persamaan x + 6 = 14 adalah ....',
+        options: ['6', '7', '8', '9'],
         answer: 2,
-        explanation: '5x - 7 = 18 -> 5x = 25 -> x = 5.'
+        explanation: 'Kurangkan kedua ruas dengan 6: x = 14 − 6 = 8.'
       },
       {
         id: 6,
-        question: 'Penyelesaian dari 4x + 6 = 2x + 16 adalah...',
-        options: ['x = 3', 'x = 5', 'x = 8', 'x = 11'],
-        answer: 1,
-        explanation: '4x - 2x = 16 - 6 -> 2x = 10 -> x = 5.'
+        question: 'Nilai x yang memenuhi persamaan x − 5 = 9 adalah ....',
+        options: ['4', '9', '13', '14'],
+        answer: 3,
+        explanation: 'Tambahkan kedua ruas dengan 5: x = 9 + 5 = 14.'
       },
       {
         id: 7,
-        question: 'Jika 3(x + 2) = 21, maka nilai x sama dengan...',
-        options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'],
+        question: 'Penyelesaian dari persamaan 3x = 24 adalah ....',
+        options: ['6', '8', '9', '12'],
         answer: 1,
-        explanation: 'x + 2 = 21 / 3 = 7 -> x = 7 - 2 = 5.'
+        explanation: 'Bagi kedua ruas dengan 3: x = 24 ÷ 3 = 8.'
       },
       {
         id: 8,
-        question: 'Nilai x yang memenuhi (x / 4) + 2 = 6 adalah...',
-        options: ['x = 8', 'x = 12', 'x = 16', 'x = 32'],
+        question: 'Penyelesaian dari persamaan 3x − 6 = 15 adalah ....',
+        options: ['5', '6', '7', '9'],
         answer: 2,
-        explanation: 'x / 4 = 6 - 2 = 4 -> x = 4 * 4 = 16.'
+        explanation: '3x − 6 = 15 → 3x = 21 → x = 7.'
       },
       {
         id: 9,
-        question: 'Selisih suatu bilangan dengan 8 adalah 13. Jika bilangan itu x, persamaan yang tepat adalah...',
-        options: ['x + 8 = 13', 'x - 8 = 13', '8 - x = 13', '8x = 13'],
+        question: 'Rina membeli 2 buku tulis dan 1 pulpen dengan total harga Rp14.000,00. Jika harga satu pulpen Rp4.000,00 dan harga setiap buku tulis sama, harga satu buku tulis adalah ....',
+        options: ['Rp4.000,00', 'Rp5.000,00', 'Rp6.000,00', 'Rp7.000,00'],
         answer: 1,
-        explanation: 'Selisih suatu bilangan x dengan 8 sama dengan 13 ditulis x - 8 = 13.'
+        explanation: '2x + 4.000 = 14.000 → 2x = 10.000 → x = Rp5.000,00.'
       },
       {
         id: 10,
-        question: 'Keliling persegi panjang dengan panjang (2x + 3) cm dan lebar 5 cm adalah 28 cm. Nilai x adalah...',
-        options: ['x = 2', 'x = 3', 'x = 4', 'x = 5'],
-        answer: 1,
-        explanation: 'K = 2(p + l) -> 28 = 2((2x + 3) + 5) -> 14 = 2x + 8 -> 2x = 6 -> x = 3.'
+        question: 'Pak Ahmad memiliki kebun berbentuk persegi panjang dengan panjang 15 meter dan lebar x meter. Jika keliling kebun tersebut 42 meter, lebar kebun Pak Ahmad adalah ....',
+        options: ['4 meter', '5 meter', '6 meter', '7 meter'],
+        answer: 2,
+        explanation: 'Keliling = 2(15 + x) = 42 → 15 + x = 21 → x = 6 meter.'
       }
     ];
 
     const PLSV_ESSAYS = [
       {
         id: 1,
-        question: 'Jelaskan pengertian Persamaan Linear Satu Variabel (PLSV) dengan bahasamu sendiri dan berikan 1 contoh PLSV beserta penyelesaiannya.'
+        question: 'Kelompokkan pernyataan berikut menjadi kalimat terbuka dan kalimat tertutup!\n\na. 5 + 3 = 8\nb. x + 4 = 10'
       },
       {
         id: 2,
-        question: 'Selesaikan persamaan 3x + 7 = 22 secara langkah demi langkah dan jelaskan alasan matematis pada tiap langkah.'
+        question: 'Perhatikan persamaan 3x + 5 = 20. Tentukan variabel, koefisien, dan konstantanya!'
       },
       {
         id: 3,
-        question: 'Tentukan nilai x yang memenuhi 5x - 4 = 2x + 11, lalu periksa kebenaran jawabanmu dengan substitusi.'
+        question: 'Tentukan nilai x dari persamaan berikut!\n\na. x + 7 = 15\nb. 4x = 28'
       },
       {
         id: 4,
-        question: 'Harga 4 buku tulis dan ongkos kirim Rp6.000 adalah Rp26.000. Buat model PLSV dan tentukan harga satu buku tulis.'
+        question: 'Rina membeli 2 buku tulis dan 1 pulpen seharga Rp14.000,00. Jika harga pulpen Rp4.000,00, tentukan harga satu buku tulis!'
       },
       {
         id: 5,
-        question: 'Seorang siswa menyelesaikan 2(x + 3) = 16 dengan menulis 2x + 3 = 16 sehingga x = 6,5. Temukan kesalahannya dan perbaiki.'
+        question: 'Kebun Pak Ahmad berbentuk persegi panjang dengan panjang 15 meter dan keliling 42 meter. Berapakah lebar kebun tersebut?'
       }
     ];
 
@@ -972,19 +1322,217 @@
       { left: '4x + 2', right: '2x + 10', answer: 4 }
     ];
 
+    const MATCH_EQUATION_LEVELS = [
+      {
+        level: 1,
+        title: 'Level 1 — Mengenal Bentuk PLSV',
+        difficulty: 'Mudah',
+        timeLimit: 75,
+        pointsPerPair: 20,
+        pairs: [
+          {
+            id: 'l1-p1',
+            left: '2x + 5 = 13',
+            right: 'PLSV (1 variabel pangkat 1, tanda "=")',
+            explanation: '2x + 5 = 13 adalah kalimat terbuka dengan satu variabel (x) berpangkat 1 dan tanda sama dengan (=).'
+          },
+          {
+            id: 'l1-p2',
+            left: 'x² - 4 = 0',
+            right: 'Bukan PLSV (variabel berpangkat 2)',
+            explanation: 'Karena terdapat suku x², persamaan ini adalah persamaan kuadrat, bukan PLSV.'
+          },
+          {
+            id: 'l1-p3',
+            left: '3x + 2y = 12',
+            right: 'Bukan PLSV (memiliki dua variabel: x dan y)',
+            explanation: 'Persamaan ini memiliki dua variabel (x dan y), sehingga bukan persamaan linear satu variabel.'
+          },
+          {
+            id: 'l1-p4',
+            left: '4x - 7 = 9',
+            right: 'PLSV dengan koefisien x adalah 4',
+            explanation: '4x - 7 = 9 memuat satu variabel x berpangkat satu dengan koefisien 4 dan konstanta -7.'
+          }
+        ]
+      },
+      {
+        level: 2,
+        title: 'Level 2 — Menentukan Nilai Variabel',
+        difficulty: 'Mudah - Menengah',
+        timeLimit: 80,
+        pointsPerPair: 25,
+        pairs: [
+          {
+            id: 'l2-p1',
+            left: 'x + 8 = 15',
+            right: 'x = 7',
+            explanation: 'Kurangkan kedua ruas dengan 8: x = 15 - 8 = 7.'
+          },
+          {
+            id: 'l2-p2',
+            left: '4x = 28',
+            right: 'x = 7',
+            explanation: 'Bagi kedua ruas dengan 4: x = 28 ÷ 4 = 7.'
+          },
+          {
+            id: 'l2-p3',
+            left: 'x - 6 = 11',
+            right: 'x = 17',
+            explanation: 'Tambahkan kedua ruas dengan 6: x = 11 + 6 = 17.'
+          },
+          {
+            id: 'l2-p4',
+            left: '5x = 35',
+            right: 'x = 7',
+            explanation: 'Bagi kedua ruas dengan 5: x = 35 ÷ 5 = 7.'
+          }
+        ]
+      },
+      {
+        level: 3,
+        title: 'Level 3 — Menyelesaikan PLSV',
+        difficulty: 'Menengah',
+        timeLimit: 90,
+        pointsPerPair: 25,
+        pairs: [
+          {
+            id: 'l3-p1',
+            left: '2x + 3 = 11',
+            right: 'x = 4',
+            explanation: '2x = 11 - 3 = 8, lalu bagi 2 sehingga x = 4.'
+          },
+          {
+            id: 'l3-p2',
+            left: '3x - 5 = 10',
+            right: 'x = 5',
+            explanation: '3x = 10 + 5 = 15, lalu bagi 3 sehingga x = 5.'
+          },
+          {
+            id: 'l3-p3',
+            left: '4x + 2 = 2x + 10',
+            right: 'x = 4',
+            explanation: '4x - 2x = 10 - 2 → 2x = 8 → x = 4.'
+          },
+          {
+            id: 'l3-p4',
+            left: '2(x + 3) = 16',
+            right: 'x = 5',
+            explanation: 'x + 3 = 16 ÷ 2 = 8 → x = 8 - 3 = 5.'
+          }
+        ]
+      },
+      {
+        level: 4,
+        title: 'Level 4 — Persamaan & Model Matematika',
+        difficulty: 'Menengah - Tantangan',
+        timeLimit: 95,
+        pointsPerPair: 25,
+        pairs: [
+          {
+            id: 'l4-p1',
+            left: '3x + 5.000 = 20.000',
+            right: '3 buku seharga x dan ongkir Rp5.000 total Rp20.000',
+            explanation: 'Harga 3 buku adalah 3x dan ongkos kirim Rp5.000, sehingga totalnya 3x + 5.000 = 20.000.'
+          },
+          {
+            id: 'l4-p2',
+            left: 'x + 6 = 19',
+            right: 'Umur Adik (x) 6 tahun lebih muda dari Kakak (19 th)',
+            explanation: 'Karena umur Adik ditambah 6 tahun sama dengan 19 tahun, modelnya x + 6 = 19.'
+          },
+          {
+            id: 'l4-p3',
+            left: '2(x + 4) = 24',
+            right: 'Keliling persegi panjang panjang (x + 4) dan lebar x = 24',
+            explanation: 'Rumus keliling 2(p + l) dengan jumlah panjang & lebar (x + 4) dikali 2 = 24, maka 2(x + 4) = 24.'
+          },
+          {
+            id: 'l4-p4',
+            left: 'x - 9 = 14',
+            right: 'Sisa pita setelah dipotong 9 cm adalah 14 cm',
+            explanation: 'Panjang pita awal x dipotong 9 cm menyisakan 14 cm, ditulis x - 9 = 14.'
+          }
+        ]
+      },
+      {
+        level: 5,
+        title: 'Level 5 — Langkah Penyelesaian & Hasil Akhir',
+        difficulty: 'Tantangan',
+        timeLimit: 100,
+        pointsPerPair: 25,
+        pairs: [
+          {
+            id: 'l5-p1',
+            left: '3x + 6 = 21 → 3x = 15',
+            right: 'x = 5',
+            explanation: 'Setelah kedua ruas dikurangi 6 menjadi 3x = 15, bagi kedua ruas dengan 3 → x = 5.'
+          },
+          {
+            id: 'l5-p2',
+            left: '5x - 10 = 2x + 5 → 3x = 15',
+            right: 'x = 5',
+            explanation: 'Setelah 2x dipindah ke kiri dan -10 ke kanan menjadi 3x = 15, maka x = 5.'
+          },
+          {
+            id: 'l5-p3',
+            left: '(x ÷ 3) + 4 = 9 → x ÷ 3 = 5',
+            right: 'x = 15',
+            explanation: 'Dari x ÷ 3 = 5, kalikan kedua ruas dengan 3 → x = 15.'
+          },
+          {
+            id: 'l5-p4',
+            left: '4(x - 1) = 12 → x - 1 = 3',
+            right: 'x = 4',
+            explanation: 'Setelah dibagi 4 menjadi x - 1 = 3, tambahkan 1 pada kedua ruas → x = 4.'
+          }
+        ]
+      }
+    ];
+
     const state = {
       currentUser: null,
       studentSection: 'materi',
       teacherSection: 'students',
+      studentSearchQuery: '',
+      studentClassFilter: 'ALL_ACTIVE',
+      gradingClassFilter: 'ALL_ACTIVE',
       selectedReportStudent: '',
+      reportClassFilter: 'ALL_ACTIVE',
+      selectedGradingStudent: '',
+      inlinePdfTargetSubtopicId: '',
+      subtopicPdfOpen: {},
       mcqAnswers: {},
       mcqSubmitted: false,
       mcqScore: 0,
+      gameMode: 'menu',
       scaleIndex: 0,
       scaleGuess: 0,
       scaleSolvedLevels: {},
+      mte: {
+        levelIndex: 0,
+        started: false,
+        finished: false,
+        timeLeft: MATCH_EQUATION_LEVELS[0].timeLimit,
+        elapsedSeconds: 0,
+        score: 0,
+        matchedIds: [],
+        explanations: [],
+        selectedLeftId: null,
+        selectedRightId: null,
+        wrongPair: null,
+        feedbackMessage: '',
+        feedbackType: 'info',
+        leftCards: [],
+        rightCards: [],
+        timerId: null
+      },
       essayDrafts: {}
     };
+
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
 
     function isSupabaseConfigured() {
       return (
@@ -1015,15 +1563,21 @@
     }
 
     function mapSupabaseRowToEssay(row) {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const matchedUser = users.find((u) =>
+        (row.student_id && u.id === row.student_id) ||
+        (row.student_username && u.username.toLowerCase() === String(row.student_username).toLowerCase())
+      );
       return {
         id: row.id,
-        studentUsername: row.student_username,
-        studentName: row.student_name,
-        className: row.class_name || 'VIII A',
+        studentId: row.student_id || matchedUser?.id || '',
+        studentUsername: row.student_username || matchedUser?.username || '',
+        studentName: row.student_name || matchedUser?.name || '',
+        className: row.class_name || matchedUser?.className || 'VIII A',
         questionId: Number(row.question_id),
         answerText: row.answer_text || '',
-        photoDataUrl: '',
-        photoName: '',
+        photoDataUrl: row.photo_data_url || '',
+        photoName: row.photo_name || '',
         status: row.status || 'pending',
         score: row.score === null || row.score === undefined ? null : Number(row.score),
         feedback: row.feedback || '',
@@ -1034,7 +1588,7 @@
     async function kirimUraianSupabase(record) {
       if (!isSupabaseConfigured()) return false;
       try {
-        const payload = {
+        const basePayload = {
           id: record.id,
           student_username: record.studentUsername,
           student_name: record.studentName,
@@ -1047,14 +1601,32 @@
           created_at: record.createdAt || new Date().toLocaleString('id-ID')
         };
 
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/essays?on_conflict=id`, {
+        const extendedPayload = {
+          ...basePayload,
+          student_id: record.studentId || '',
+          photo_data_url: record.photoDataUrl || '',
+          photo_name: record.photoName || ''
+        };
+
+        let res = await fetch(`${SUPABASE_URL}/rest/v1/essays?on_conflict=id`, {
           method: 'POST',
           headers: {
             ...getSupabaseHeaders(),
             Prefer: 'resolution=merge-duplicates,return=representation'
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(extendedPayload)
         });
+
+        if (!res.ok) {
+          res = await fetch(`${SUPABASE_URL}/rest/v1/essays?on_conflict=id`, {
+            method: 'POST',
+            headers: {
+              ...getSupabaseHeaders(),
+              Prefer: 'resolution=merge-duplicates,return=representation'
+            },
+            body: JSON.stringify(basePayload)
+          });
+        }
 
         if (!res.ok) return false;
         setSupabaseBadge(true, 'Supabase Terhubung');
@@ -1126,6 +1698,31 @@
       localStorage.setItem(key, JSON.stringify(value));
     }
 
+    function getSubtopicsList() {
+      const list = readJson(STORAGE_KEYS.SUBTOPICS, DEFAULT_PLSV_SUBTOPICS);
+      if (!Array.isArray(list) || list.length === 0) return DEFAULT_PLSV_SUBTOPICS.slice();
+      return list
+        .map((item, idx) => ({
+          ...item,
+          order: Number(item.order) || idx + 1,
+          published: item.published !== false,
+          isSeed: Boolean(item.isSeed),
+          objective: item.objective || `Peserta didik mampu memahami dan menerapkan konsep ${item.title || 'PLSV'}.`,
+          summary: item.summary || item.objective || '',
+          keywords: Array.isArray(item.keywords) && item.keywords.length > 0 ? item.keywords : ['plsv', 'persamaan']
+        }))
+        .sort((a, b) => Number(a.order) - Number(b.order));
+    }
+
+    function saveSubtopicsList(list) {
+      const sorted = list
+        .slice()
+        .sort((a, b) => Number(a.order) - Number(b.order))
+        .map((item, i) => ({ ...item, order: i + 1 }));
+      writeJson(STORAGE_KEYS.SUBTOPICS, sorted);
+      return sorted;
+    }
+
     function showAlert(message, type = 'info') {
       const box = document.getElementById('alertBox');
       const text = document.getElementById('alertText');
@@ -1147,12 +1744,94 @@
       });
     }
 
+    function getClassesList() {
+      const classes = readJson(STORAGE_KEYS.CLASSES, DEFAULT_CLASSES);
+      return Array.isArray(classes) ? classes : DEFAULT_CLASSES.slice();
+    }
+
+    function getActiveClasses() {
+      return getClassesList().filter((c) => !c.archived);
+    }
+
+    function getArchivedClasses() {
+      return getClassesList().filter((c) => Boolean(c.archived));
+    }
+
+    function syncClassesWithExistingStudents() {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const classes = getClassesList();
+      let changed = false;
+
+      users.forEach((u) => {
+        if (u.role === 'student' && u.className) {
+          const exists = classes.some((c) => c.name.toLowerCase() === String(u.className).trim().toLowerCase());
+          if (!exists) {
+            classes.push({
+              id: 'cls-' + String(u.className).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.random().toString(36).slice(2, 6),
+              name: String(u.className).trim(),
+              archived: false
+            });
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) {
+        writeJson(STORAGE_KEYS.CLASSES, classes);
+      }
+    }
+
+    function getStudentAccountByIdentifier(studentOrId) {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      if (!studentOrId) return null;
+      if (typeof studentOrId === 'object') return studentOrId;
+      return users.find((u) => u.id === studentOrId || u.username === studentOrId) || null;
+    }
+
+    function isEssayOwnedByStudent(essay, student) {
+      if (!essay || !student) return false;
+      if (essay.studentId && student.id) {
+        return essay.studentId === student.id;
+      }
+      return String(essay.studentUsername || '').toLowerCase() === String(student.username || '').toLowerCase();
+    }
+
+    function migrateEssayOwnership() {
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      let changed = false;
+      const migrated = essays.map((e) => {
+        if (!e.studentId && e.studentUsername) {
+          const matched = users.find((u) => u.username.toLowerCase() === String(e.studentUsername).toLowerCase());
+          if (matched) {
+            changed = true;
+            return {
+              ...e,
+              studentId: matched.id,
+              studentName: e.studentName || matched.name,
+              className: e.className || matched.className || 'VIII A'
+            };
+          }
+        }
+        return e;
+      });
+      if (changed) {
+        writeJson(STORAGE_KEYS.ESSAYS, migrated);
+      }
+    }
+
     function ensureSeedData() {
       if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
         writeJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
       }
+      if (!localStorage.getItem(STORAGE_KEYS.CLASSES)) {
+        writeJson(STORAGE_KEYS.CLASSES, DEFAULT_CLASSES);
+      }
       if (!localStorage.getItem(STORAGE_KEYS.MATERIALS)) {
         writeJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.SUBTOPICS)) {
+        writeJson(STORAGE_KEYS.SUBTOPICS, DEFAULT_PLSV_SUBTOPICS);
       }
       if (localStorage.getItem(STORAGE_KEYS.SHOW_EXP) === null) {
         writeJson(STORAGE_KEYS.SHOW_EXP, true);
@@ -1163,18 +1842,49 @@
       if (!localStorage.getItem(STORAGE_KEYS.MCQ_SCORES)) {
         writeJson(STORAGE_KEYS.MCQ_SCORES, {});
       }
+      if (!localStorage.getItem(STORAGE_KEYS.MCQ_DETAILS)) {
+        writeJson(STORAGE_KEYS.MCQ_DETAILS, {});
+      }
       if (!localStorage.getItem(STORAGE_KEYS.GAME_SCORES)) {
         writeJson(STORAGE_KEYS.GAME_SCORES, {});
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.GAME_HISTORY)) {
+        writeJson(STORAGE_KEYS.GAME_HISTORY, {});
       }
       if (!localStorage.getItem(STORAGE_KEYS.MATERIAL_PROGRESS)) {
         writeJson(STORAGE_KEYS.MATERIAL_PROGRESS, {});
       }
+
+      syncClassesWithExistingStudents();
+      migrateEssayOwnership();
 
       if (isSupabaseConfigured()) {
         setSupabaseBadge(true, 'Supabase Siap');
       } else {
         setSupabaseBadge(false, 'Supabase Belum Diatur (Lokal)');
       }
+    }
+
+    function restorePersistedSession() {
+      const savedSession = readJson(STORAGE_KEYS.SESSION, null);
+      if (!savedSession || !savedSession.username) return false;
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const user = users.find((u) =>
+        (savedSession.id && u.id === savedSession.id) ||
+        u.username.toLowerCase() === String(savedSession.username).toLowerCase()
+      );
+      if (!user || user.active === false) {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+        return false;
+      }
+      state.currentUser = user;
+      updateNavbarUI();
+      if (user.role === 'teacher') {
+        openTeacherDashboard(user);
+      } else {
+        openStudentDashboard(user);
+      }
+      return true;
     }
 
     function updateNavbarUI() {
@@ -1193,6 +1903,7 @@
     }
 
     function goHome() {
+      stopMteTimer();
       hideAlert();
       hideAllViews();
       document.getElementById('viewLanding').classList.remove('hidden');
@@ -1295,8 +2006,18 @@
         return;
       }
 
+      stopMteTimer();
       state.currentUser = user;
-      writeJson(STORAGE_KEYS.SESSION, { username: user.username, role: user.role });
+      state.mcqAnswers = {};
+      state.mcqSubmitted = false;
+      state.mcqScore = 0;
+      state.gameMode = 'menu';
+      state.scaleIndex = 0;
+      state.scaleGuess = 0;
+      state.scaleSolvedLevels = {};
+      state.essayDrafts = {};
+
+      writeJson(STORAGE_KEYS.SESSION, { id: user.id, username: user.username, role: user.role });
       updateNavbarUI();
 
       if (expectedRole === 'teacher') {
@@ -1307,7 +2028,16 @@
     }
 
     function handleLogout() {
+      stopMteTimer();
       state.currentUser = null;
+      state.mcqAnswers = {};
+      state.mcqSubmitted = false;
+      state.mcqScore = 0;
+      state.gameMode = 'menu';
+      state.scaleIndex = 0;
+      state.scaleGuess = 0;
+      state.scaleSolvedLevels = {};
+      state.essayDrafts = {};
       localStorage.removeItem(STORAGE_KEYS.SESSION);
       updateNavbarUI();
       goHome();
@@ -1318,6 +2048,7 @@
       const remoteEssays = await ambilSemuaUraianSupabase();
       if (!Array.isArray(remoteEssays)) return;
 
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
       const localEssays = readJson(STORAGE_KEYS.ESSAYS, []);
       const mergedMap = new Map();
 
@@ -1327,8 +2058,16 @@
 
       remoteEssays.forEach((remoteItem) => {
         const localItem = mergedMap.get(remoteItem.id);
+        const matchedUser = users.find((u) =>
+          (remoteItem.studentId && u.id === remoteItem.studentId) ||
+          (remoteItem.studentUsername && u.username.toLowerCase() === String(remoteItem.studentUsername).toLowerCase())
+        );
         mergedMap.set(remoteItem.id, {
           ...remoteItem,
+          studentId: remoteItem.studentId || localItem?.studentId || matchedUser?.id || '',
+          studentUsername: remoteItem.studentUsername || localItem?.studentUsername || matchedUser?.username || '',
+          studentName: remoteItem.studentName || localItem?.studentName || matchedUser?.name || '',
+          className: remoteItem.className || localItem?.className || matchedUser?.className || 'VIII A',
           photoDataUrl: localItem?.photoDataUrl || remoteItem.photoDataUrl || '',
           photoName: localItem?.photoName || remoteItem.photoName || ''
         });
@@ -1339,9 +2078,14 @@
     }
 
     async function openStudentDashboard(user) {
+      if (!user || user.role !== 'student') {
+        showAlert('Akses ditolak. Halaman ini khusus peserta didik.', 'error');
+        goHome();
+        return;
+      }
       hideAllViews();
       document.getElementById('viewStudent').classList.remove('hidden');
-      document.getElementById('stuNameDisplay').textContent = user.name || 'Sobat MathSpace';
+      document.getElementById('stuNameDisplay').textContent = user.name || 'Sobat MathVerse';
       document.getElementById('stuClassBadge').textContent = user.className || 'VIII A';
       await syncEssaysFromSupabaseMergeLocal();
       updateStudentProgress();
@@ -1350,6 +2094,11 @@
     }
 
     async function openTeacherDashboard(user) {
+      if (!user || user.role !== 'teacher') {
+        showAlert('Akses ditolak. Halaman ini khusus pendidik / guru.', 'error');
+        goHome();
+        return;
+      }
       hideAllViews();
       document.getElementById('viewTeacher').classList.remove('hidden');
       document.getElementById('teaNameDisplay').textContent = user.name || '';
@@ -1383,15 +2132,19 @@
     }
 
     function updateStudentProgress() {
+      const currentUser = state.currentUser;
+      if (!currentUser) return;
       const scores = readJson(STORAGE_KEYS.MCQ_SCORES, {});
       const essays = readJson(STORAGE_KEYS.ESSAYS, []);
-      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
-      const uname = state.currentUser?.username || '';
-      const myEssays = essays.filter((e) => e.studentUsername === uname);
+      const subtopics = getSubtopicsList().filter((s) => s.published !== false);
+      const uname = currentUser.username || '';
+      const myEssays = essays.filter((e) => isEssayOwnedByStudent(e, currentUser));
       const hasMcq = typeof scores[uname] === 'number';
       const learnedIds = getStudentLearnedMaterialIds(uname);
-      const learnedCount = materials.filter((m) => learnedIds.includes(m.id)).length;
-      const matRatio = materials.length > 0 ? learnedCount / materials.length : 0;
+
+      const trackedIds = subtopics.map((s) => s.id);
+      const learnedCount = trackedIds.filter((id) => learnedIds.includes(id)).length;
+      const matRatio = trackedIds.length > 0 ? learnedCount / trackedIds.length : 0;
 
       let pct = Math.round(matRatio * 30);
       if (hasMcq) pct += 35;
@@ -1407,6 +2160,14 @@
     }
 
     function openStudentSection(section) {
+      if (!state.currentUser || state.currentUser.role !== 'student') {
+        showAlert('Silakan login sebagai peserta didik terlebih dahulu.', 'warning');
+        goHome();
+        return;
+      }
+      if (section !== 'game') {
+        stopMteTimer();
+      }
       state.studentSection = section;
       ['materi', 'game', 'mcq', 'essay'].forEach((key) => {
         const btn = document.getElementById(`stuMenu${key.charAt(0).toUpperCase() + key.slice(1)}`);
@@ -1415,25 +2176,34 @@
 
       const panel = document.getElementById('studentPanel');
       if (section === 'materi') renderStudentMaterials(panel);
-      else if (section === 'game') renderScaleGame(panel);
+      else if (section === 'game') renderGameHub(panel);
       else if (section === 'mcq') renderMcqSection(panel);
       else if (section === 'essay') renderEssaySection(panel);
     }
 
-    function renderPdfDownloadLink(material) {
-      if (!material.pdfDataUrl) {
-        return `<span style="color:var(--muted); font-size:0.82rem;">Tidak ada lampiran file PDF</span>`;
+    function renderPdfDownloadLink(item, fallbackLabel = 'materi-plsv.pdf') {
+      if (!item || !item.pdfDataUrl) {
+        return `<span style="color:var(--muted); font-size:0.82rem;">Belum ada PDF diunggah</span>`;
       }
-      const safeName = (material.pdfName || 'materi-plsv.pdf').replace(/"/g, '');
+      const isAllowed = item.allowDownload !== false && item.downloadAllowed !== false && item.canDownload !== false;
+      if (!isAllowed) {
+        return `<span class="chip chip-pending">Unduhan PDF Dinonaktifkan oleh Guru</span>`;
+      }
+      const safeName = (item.pdfName || fallbackLabel).replace(/"/g, '');
       return `
-        <a href="${material.pdfDataUrl}" download="${escapeHtml(safeName)}" class="btn btn-primary btn-sm">
-          &#11015;&#65039; Unduh PDF (${escapeHtml(safeName)})
+        <a href="${item.pdfDataUrl}" download="${escapeHtml(safeName)}" class="btn btn-primary btn-sm">
+          &#11015;&#65039; Download PDF (${escapeHtml(safeName)})
         </a>
       `;
     }
 
+    function toggleSubtopicPdfReader(subtopicId) {
+      state.subtopicPdfOpen[subtopicId] = !state.subtopicPdfOpen[subtopicId];
+      renderStudentMaterials(document.getElementById('studentPanel'));
+    }
+
     function renderStudentMaterials(panel) {
-      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      const subtopics = getSubtopicsList().filter((s) => s.published !== false);
       const uname = state.currentUser?.username || '';
       const learnedIds = getStudentLearnedMaterialIds(uname);
 
@@ -1441,28 +2211,517 @@
         <div class="panel-header">
           <div>
             <h3>Materi &amp; Modul PDF PLSV Kelas VIII</h3>
-            <p style="color:var(--muted); font-size:0.9rem;">Baca ringkasan konsep PLSV, unduh file PDF materi, dan tandai materi yang sudah dipelajari.</p>
+            <p style="color:var(--muted); font-size:0.9rem;">Pelajari submateri PLSV yang dipublikasikan guru, baca PDF langsung di halaman ini, atau unduh materi.</p>
           </div>
         </div>
-        ${materials.map((m, idx) => {
-          const isStudied = learnedIds.includes(m.id);
+
+        ${subtopics.length === 0 ? `
+          <div class="topic-card"><p style="color:var(--muted);">Belum ada submateri PLSV yang dipublikasikan guru.</p></div>
+        ` : subtopics.map((sub, idx) => {
+          const isStudied = learnedIds.includes(sub.id);
+          const hasPdf = Boolean(sub.pdfDataUrl);
+          const isPdfReaderOpen = Boolean(state.subtopicPdfOpen[sub.id]);
+
           return `
             <div class="topic-card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
-                <div class="badge-pill" style="margin-bottom:0;">Modul ${idx + 1}</div>
+                <div class="badge-pill" style="margin-bottom:0;">Urutan ${idx + 1}</div>
                 <span class="chip ${isStudied ? 'chip-verified' : 'chip-pending'}">${isStudied ? 'Sudah Dipelajari' : 'Belum Dipelajari'}</span>
               </div>
-              <h4 style="font-size:1.1rem; margin-bottom:6px;">${escapeHtml(m.title)}</h4>
-              <p style="color:var(--text); font-size:0.95rem;">${escapeHtml(m.summary)}</p>
+              <h4 style="font-size:1.1rem; margin-bottom:6px;">${escapeHtml(sub.title)}</h4>
+              <p style="color:var(--muted); font-size:0.88rem; margin-bottom:6px;"><strong>Tujuan Pembelajaran:</strong> ${escapeHtml(sub.objective)}</p>
+              <p style="color:var(--text); font-size:0.95rem;">${escapeHtml(sub.summary)}</p>
+
+              <div style="margin-top:10px; font-size:0.86rem; color:var(--muted);">
+                File PDF: ${hasPdf ? `<code>${escapeHtml(sub.pdfName || 'modul-plsv.pdf')}</code>` : '<em>Belum ada PDF diunggah</em>'}
+              </div>
+
               <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                ${renderPdfDownloadLink(m)}
-                <button type="button" class="btn ${isStudied ? 'btn-outline' : 'btn-mint'} btn-sm" onclick="markMaterialStudied('${escapeHtml(m.id)}')">
+                ${hasPdf ? `
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleSubtopicPdfReader('${escapeHtml(sub.id)}')">
+                    ${isPdfReaderOpen ? 'Tutup Pembaca PDF' : 'Baca PDF di Halaman'}
+                  </button>
+                  ${renderPdfDownloadLink(sub, `${sub.title}.pdf`)}
+                ` : `
+                  <span style="color:var(--muted); font-size:0.82rem;">File PDF belum tersedia untuk submateri ini</span>
+                `}
+                <button type="button" class="btn ${isStudied ? 'btn-outline' : 'btn-mint'} btn-sm" onclick="markMaterialStudied('${escapeHtml(sub.id)}')">
                   Sudah Dipelajari
                 </button>
               </div>
+
+              ${hasPdf && isPdfReaderOpen ? `
+                <div class="pdf-reader-box">
+                  <div style="padding:10px 14px; background:#f8fafc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:0.84rem; font-weight:700;">Pembaca PDF: ${escapeHtml(sub.pdfName || sub.title)}</span>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleSubtopicPdfReader('${escapeHtml(sub.id)}')">Tutup</button>
+                  </div>
+                  <iframe class="pdf-reader-frame" src="${sub.pdfDataUrl}" title="${escapeHtml(sub.title)} PDF"></iframe>
+                </div>
+              ` : ''}
             </div>
           `;
         }).join('')}
+      `;
+    }
+
+    /* ==================== GAME HUB & MATCH THE EQUATION ==================== */
+    function renderGameHub(panel) {
+      if (state.gameMode === 'match') {
+        renderMatchTheEquation(panel);
+        return;
+      }
+      if (state.gameMode === 'scale') {
+        renderScaleGame(panel);
+        return;
+      }
+
+      stopMteTimer();
+      const uname = state.currentUser?.username || '';
+      const bestGameScore = readJson(STORAGE_KEYS.GAME_SCORES, {})[uname];
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>2. Game Interaktif PLSV</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Pilih permainan interaktif untuk mengasah pemahaman Persamaan Linear Satu Variabel.</p>
+          </div>
+          ${typeof bestGameScore === 'number' ? `<span class="chip chip-verified">Skor Tertinggi Anda: ${bestGameScore} / 100</span>` : ''}
+        </div>
+        <div class="game-choice-grid">
+          <div class="topic-card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="badge-pill" style="background:#ede9fe; color:#5b21b6;">Game Baru &bull; 5 Level</div>
+              <h4 style="font-size:1.15rem; margin-bottom:6px;">Match the Equation</h4>
+              <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
+                Cocokkan kartu persamaan PLSV dengan jawaban, model matematika, atau langkah penyelesaian yang tepat. Bisa <em>drag &amp; drop</em> atau ketuk dua kartu berurutan!
+              </p>
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="selectGameMode('match')">
+                Mainkan Match the Equation
+              </button>
+            </div>
+          </div>
+
+          <div class="topic-card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="badge-pill">Game Timbangan</div>
+              <h4 style="font-size:1.15rem; margin-bottom:6px;">Game Timbangan Aljabar PLSV</h4>
+              <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
+                Atur nilai variabel <strong>x</strong> pada timbangan kesetimbangan hingga ruas kiri dan ruas kanan bernilai sama.
+              </p>
+            </div>
+            <div>
+              <button type="button" class="btn btn-outline" style="width:100%;" onclick="selectGameMode('scale')">
+                Mainkan Game Timbangan
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectGameMode(mode) {
+      stopMteTimer();
+      state.gameMode = mode;
+      if (mode === 'match') {
+        setupMteLevel(state.mte.levelIndex || 0, false);
+      }
+      renderGameHub(document.getElementById('studentPanel'));
+    }
+
+    function backToGameMenu() {
+      stopMteTimer();
+      state.gameMode = 'menu';
+      renderGameHub(document.getElementById('studentPanel'));
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setupMteLevel(levelIdx, startImmediately = false) {
+      stopMteTimer();
+      const safeIdx = ((Number(levelIdx) % MATCH_EQUATION_LEVELS.length) + MATCH_EQUATION_LEVELS.length) % MATCH_EQUATION_LEVELS.length;
+      const lvl = MATCH_EQUATION_LEVELS[safeIdx];
+
+      const leftCards = shuffleArray(lvl.pairs.map((p) => ({ pairId: p.id, text: p.left })));
+      const rightCards = shuffleArray(lvl.pairs.map((p) => ({ pairId: p.id, text: p.right })));
+
+      state.mte = {
+        levelIndex: safeIdx,
+        started: Boolean(startImmediately),
+        finished: false,
+        timeLeft: lvl.timeLimit,
+        elapsedSeconds: 0,
+        score: 0,
+        matchedIds: [],
+        explanations: [],
+        selectedLeftId: null,
+        selectedRightId: null,
+        wrongPair: null,
+        feedbackMessage: startImmediately
+          ? 'Permainan dimulai! Seret kartu atau ketuk satu kartu di sisi kiri lalu satu kartu di sisi kanan.'
+          : 'Klik tombol "Mulai" untuk menjalankan timer dan mulai mencocokkan kartu.',
+        feedbackType: 'info',
+        leftCards,
+        rightCards,
+        timerId: null
+      };
+
+      if (startImmediately) {
+        startMteTimer();
+      }
+    }
+
+    function startMteTimer() {
+      stopMteTimer();
+      state.mte.timerId = setInterval(() => {
+        if (!state.mte.started || state.mte.finished) {
+          stopMteTimer();
+          return;
+        }
+        state.mte.timeLeft -= 1;
+        state.mte.elapsedSeconds += 1;
+
+        if (state.mte.timeLeft <= 0) {
+          state.mte.timeLeft = 0;
+          finishMteLevel(false, 'Waktu habis!');
+          return;
+        }
+
+        const timerEl = document.getElementById('mteTimerVal');
+        const elapsedEl = document.getElementById('mteElapsedVal');
+        if (timerEl) timerEl.textContent = `${state.mte.timeLeft} dtk`;
+        if (elapsedEl) elapsedEl.textContent = `${state.mte.elapsedSeconds} dtk`;
+      }, 1000);
+    }
+
+    function stopMteTimer() {
+      if (state.mte && state.mte.timerId) {
+        clearInterval(state.mte.timerId);
+        state.mte.timerId = null;
+      }
+    }
+
+    function handleMteStart() {
+      if (!state.mte.started || state.mte.finished) {
+        setupMteLevel(state.mte.levelIndex, true);
+        renderMatchTheEquation(document.getElementById('studentPanel'));
+      }
+    }
+
+    function handleMteRestart() {
+      setupMteLevel(state.mte.levelIndex, true);
+      renderMatchTheEquation(document.getElementById('studentPanel'));
+    }
+
+    function handleMteNextLevel() {
+      const nextIdx = (state.mte.levelIndex + 1) % MATCH_EQUATION_LEVELS.length;
+      setupMteLevel(nextIdx, true);
+      renderMatchTheEquation(document.getElementById('studentPanel'));
+    }
+
+    function onMteLevelSelect(val) {
+      const idx = Number(val) || 0;
+      setupMteLevel(idx, false);
+      renderMatchTheEquation(document.getElementById('studentPanel'));
+    }
+
+    function handleMteCardTap(side, pairId) {
+      const mte = state.mte;
+      if (mte.finished) return;
+      if (!mte.started) {
+        mte.started = true;
+        startMteTimer();
+      }
+      if (mte.matchedIds.includes(pairId) && side === 'left') {
+        return;
+      }
+
+      mte.wrongPair = null;
+
+      if (side === 'left') {
+        if (mte.matchedIds.includes(pairId)) return;
+        mte.selectedLeftId = mte.selectedLeftId === pairId ? null : pairId;
+      } else {
+        const rightAlreadyMatched = mte.matchedIds.includes(pairId);
+        if (rightAlreadyMatched) return;
+        mte.selectedRightId = mte.selectedRightId === pairId ? null : pairId;
+      }
+
+      if (mte.selectedLeftId && mte.selectedRightId) {
+        evaluateMtePair(mte.selectedLeftId, mte.selectedRightId);
+        return;
+      }
+
+      renderMatchTheEquation(document.getElementById('studentPanel'));
+    }
+
+    function handleMteDragStart(event, side, pairId) {
+      const mte = state.mte;
+      if (mte.finished || mte.matchedIds.includes(pairId)) {
+        event.preventDefault();
+        return;
+      }
+      if (!mte.started) {
+        mte.started = true;
+        startMteTimer();
+      }
+      event.dataTransfer.setData('text/plain', JSON.stringify({ side, pairId }));
+      event.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleMteDragOver(event, targetSide, targetPairId) {
+      const mte = state.mte;
+      if (mte.finished || mte.matchedIds.includes(targetPairId)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+    }
+
+    function handleMteDrop(event, targetSide, targetPairId) {
+      event.preventDefault();
+      const mte = state.mte;
+      if (mte.finished || mte.matchedIds.includes(targetPairId)) return;
+
+      let payload = null;
+      try {
+        payload = JSON.parse(event.dataTransfer.getData('text/plain'));
+      } catch (e) {
+        return;
+      }
+      if (!payload || !payload.pairId || !payload.side || payload.side === targetSide) return;
+
+      const leftId = payload.side === 'left' ? payload.pairId : targetPairId;
+      const rightId = payload.side === 'right' ? payload.pairId : targetPairId;
+      evaluateMtePair(leftId, rightId);
+    }
+
+    function evaluateMtePair(leftId, rightId) {
+      const mte = state.mte;
+      const lvl = MATCH_EQUATION_LEVELS[mte.levelIndex];
+      const pairObj = lvl.pairs.find((p) => p.id === leftId);
+
+      if (leftId === rightId && pairObj) {
+        if (!mte.matchedIds.includes(leftId)) {
+          mte.matchedIds.push(leftId);
+          const timeBonus = Math.max(0, Math.round(mte.timeLeft * 0.25));
+          const earned = lvl.pointsPerPair + timeBonus;
+          mte.score += earned;
+          mte.explanations.unshift({
+            pairId: pairObj.id,
+            left: pairObj.left,
+            right: pairObj.right,
+            earned,
+            explanation: pairObj.explanation
+          });
+          mte.feedbackMessage = `Pasangan tepat! "${pairObj.left}" ↔ "${pairObj.right}" (+${earned} poin).`;
+          mte.feedbackType = 'success';
+        }
+        mte.selectedLeftId = null;
+        mte.selectedRightId = null;
+        mte.wrongPair = null;
+
+        if (mte.matchedIds.length === lvl.pairs.length) {
+          finishMteLevel(true, 'Semua pasangan pada level ini berhasil dicocokkan!');
+          return;
+        }
+      } else {
+        mte.wrongPair = { leftId, rightId };
+        mte.feedbackMessage = 'Pasangan belum tepat. Periksa kembali bentuk persamaan, nilai x, atau langkahnya dan coba lagi!';
+        mte.feedbackType = 'warning';
+        setTimeout(() => {
+          state.mte.selectedLeftId = null;
+          state.mte.selectedRightId = null;
+          state.mte.wrongPair = null;
+          if (state.gameMode === 'match' && state.studentSection === 'game') {
+            renderMatchTheEquation(document.getElementById('studentPanel'));
+          }
+        }, 420);
+      }
+
+      renderMatchTheEquation(document.getElementById('studentPanel'));
+    }
+
+    function finishMteLevel(completedAll, reasonText) {
+      stopMteTimer();
+      const mte = state.mte;
+      const lvl = MATCH_EQUATION_LEVELS[mte.levelIndex];
+      mte.finished = true;
+      mte.selectedLeftId = null;
+      mte.selectedRightId = null;
+      mte.wrongPair = null;
+
+      const maxPossible = lvl.pairs.length * lvl.pointsPerPair + Math.round(lvl.timeLimit * 0.25) * lvl.pairs.length;
+      const normalizedScore = Math.min(100, Math.round((mte.score / Math.max(1, maxPossible)) * 100));
+
+      mte.feedbackMessage = `${reasonText} Skor Level: ${mte.score} poin (Nilai 0–100: ${normalizedScore}) • Benar: ${mte.matchedIds.length}/${lvl.pairs.length} pasangan • Waktu: ${mte.elapsedSeconds} detik.`;
+      mte.feedbackType = completedAll ? 'success' : 'warning';
+
+      saveMteResultToStudentAccount(lvl, mte.score, normalizedScore, mte.matchedIds.length, lvl.pairs.length, mte.elapsedSeconds);
+      renderMatchTheEquation(document.getElementById('studentPanel'));
+    }
+
+    function saveMteResultToStudentAccount(lvl, rawPoints, normalizedScore, matchedCount, totalPairs, elapsedSeconds) {
+      const uname = state.currentUser?.username;
+      if (!uname) return;
+
+      const gameScores = readJson(STORAGE_KEYS.GAME_SCORES, {});
+      const prevBest = typeof gameScores[uname] === 'number' ? gameScores[uname] : 0;
+      const bestScore = Math.max(prevBest, normalizedScore);
+      gameScores[uname] = bestScore;
+      writeJson(STORAGE_KEYS.GAME_SCORES, gameScores);
+
+      const gameHistoryMap = readJson(STORAGE_KEYS.GAME_HISTORY, {});
+      const list = Array.isArray(gameHistoryMap[uname]) ? gameHistoryMap[uname] : [];
+      list.unshift({
+        game: 'Match the Equation',
+        level: lvl.level,
+        equation: `${lvl.title} (${matchedCount}/${totalPairs} pasangan benar, ${elapsedSeconds} dtk)`,
+        guess: `${rawPoints} poin`,
+        correct: matchedCount === totalPairs,
+        score: bestScore,
+        playedAt: new Date().toLocaleString('id-ID')
+      });
+      gameHistoryMap[uname] = list.slice(0, 30);
+      writeJson(STORAGE_KEYS.GAME_HISTORY, gameHistoryMap);
+
+      updateTeacherSummary();
+    }
+
+    function renderMatchTheEquation(panel) {
+      const mte = state.mte;
+      const lvl = MATCH_EQUATION_LEVELS[mte.levelIndex];
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <h3>Match the Equation</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">
+              <strong>${escapeHtml(lvl.title)}</strong> &bull; Tingkat: <strong>${escapeHtml(lvl.difficulty)}</strong> &bull; Seret kartu atau ketuk 2 kartu berurutan.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select aria-label="Pilih Level Match the Equation" style="width:auto; padding:7px 12px; font-size:0.84rem;" onchange="onMteLevelSelect(this.value)">
+              ${MATCH_EQUATION_LEVELS.map((item, i) => `
+                <option value="${i}" ${i === mte.levelIndex ? 'selected' : ''}>Level ${item.level} (${escapeHtml(item.difficulty)})</option>
+              `).join('')}
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="backToGameMenu()">Kembali ke Menu Game</button>
+          </div>
+        </div>
+
+        <div class="mte-hud">
+          <div class="mte-stat">
+            <div class="mte-stat-label">Sisa Waktu</div>
+            <div id="mteTimerVal" class="mte-stat-val" style="color:${mte.timeLeft <= 15 ? 'var(--danger)' : 'var(--primary-dark)'};">${mte.timeLeft} dtk</div>
+          </div>
+          <div class="mte-stat">
+            <div class="mte-stat-label">Waktu Berjalan</div>
+            <div id="mteElapsedVal" class="mte-stat-val">${mte.elapsedSeconds} dtk</div>
+          </div>
+          <div class="mte-stat">
+            <div class="mte-stat-label">Pasangan Benar</div>
+            <div class="mte-stat-val" style="color:#047857;">${mte.matchedIds.length} / ${lvl.pairs.length}</div>
+          </div>
+          <div class="mte-stat">
+            <div class="mte-stat-label">Skor Level</div>
+            <div class="mte-stat-val" style="color:var(--secondary);">${mte.score} poin</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button type="button" class="btn btn-mint btn-sm" onclick="handleMteStart()">Mulai</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="handleMteRestart()">Ulangi</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="handleMteNextLevel()">Lanjutkan</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="backToGameMenu()">Kembali ke Menu Game</button>
+        </div>
+
+        ${mte.feedbackMessage ? `
+          <div class="alert alert-${mte.feedbackType}" style="margin-bottom:14px;">
+            <span>${escapeHtml(mte.feedbackMessage)}</span>
+          </div>
+        ` : ''}
+
+        ${mte.finished ? `
+          <div class="topic-card" style="background:#f5f3ff; border-color:#c4b5fd; margin-bottom:16px;">
+            <h4 style="margin-bottom:6px;">Ringkasan Hasil — ${escapeHtml(lvl.title)}</h4>
+            <p style="font-size:0.94rem; margin-bottom:10px;">
+              Skor Akhir Level: <strong>${mte.score} poin</strong> &bull;
+              Pasangan Benar: <strong>${mte.matchedIds.length} dari ${lvl.pairs.length}</strong> &bull;
+              Waktu Pengerjaan: <strong>${mte.elapsedSeconds} detik</strong>
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="handleMteRestart()">Ulangi Level Ini</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="handleMteNextLevel()">Lanjutkan ke Level Berikutnya &rarr;</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="mte-board">
+          <div>
+            <div class="mte-col-title">Kartu Persamaan / Langkah PLSV</div>
+            ${mte.leftCards.map((card) => {
+              const isMatched = mte.matchedIds.includes(card.pairId);
+              const isSelected = mte.selectedLeftId === card.pairId;
+              const isWrong = mte.wrongPair && mte.wrongPair.leftId === card.pairId;
+              return `
+                <div
+                  class="mte-card ${isMatched ? 'matched' : ''} ${isSelected ? 'selected' : ''} ${isWrong ? 'wrong' : ''}"
+                  draggable="${!isMatched && !mte.finished}"
+                  ondragstart="handleMteDragStart(event, 'left', '${escapeHtml(card.pairId)}')"
+                  ondragover="handleMteDragOver(event, 'left', '${escapeHtml(card.pairId)}')"
+                  ondrop="handleMteDrop(event, 'left', '${escapeHtml(card.pairId)}')"
+                  onclick="handleMteCardTap('left', '${escapeHtml(card.pairId)}')"
+                >
+                  <div>${escapeHtml(card.text)}</div>
+                  ${isMatched ? '<span class="mte-tag">Cocok</span>' : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div>
+            <div class="mte-col-title">Kartu Jawaban / Model / Hasil</div>
+            ${mte.rightCards.map((card) => {
+              const isMatched = mte.matchedIds.includes(card.pairId);
+              const isSelected = mte.selectedRightId === card.pairId;
+              const isWrong = mte.wrongPair && mte.wrongPair.rightId === card.pairId;
+              return `
+                <div
+                  class="mte-card ${isMatched ? 'matched' : ''} ${isSelected ? 'selected' : ''} ${isWrong ? 'wrong' : ''}"
+                  draggable="${!isMatched && !mte.finished}"
+                  ondragstart="handleMteDragStart(event, 'right', '${escapeHtml(card.pairId)}')"
+                  ondragover="handleMteDragOver(event, 'right', '${escapeHtml(card.pairId)}')"
+                  ondrop="handleMteDrop(event, 'right', '${escapeHtml(card.pairId)}')"
+                  onclick="handleMteCardTap('right', '${escapeHtml(card.pairId)}')"
+                >
+                  <div>${escapeHtml(card.text)}</div>
+                  ${isMatched ? '<span class="mte-tag">Cocok</span>' : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${mte.explanations.length > 0 ? `
+          <div style="margin-top:18px;">
+            <h4 style="font-size:1rem; margin-bottom:10px;">Pembahasan Pasangan yang Berhasil Dicocokkan</h4>
+            ${mte.explanations.map((exp) => `
+              <div class="exp-box" style="margin-bottom:10px;">
+                <strong>${escapeHtml(exp.left)} &harr; ${escapeHtml(exp.right)}</strong>
+                <span style="float:right; font-weight:800;">+${exp.earned} poin</span>
+                <div style="margin-top:4px;">${escapeHtml(exp.explanation)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
       `;
     }
 
@@ -1474,7 +2733,10 @@
             <h3>Game Timbangan Aljabar PLSV</h3>
             <p style="color:var(--muted); font-size:0.9rem;">Atur nilai <strong>x</strong> agar kedua ruas persamaan bernilai sama.</p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="nextScaleLevel()">Soal Berikutnya &rarr;</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="backToGameMenu()">Kembali ke Menu Game</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="nextScaleLevel()">Soal Berikutnya &rarr;</button>
+          </div>
         </div>
         <div class="scale-arena">
           <div class="badge-pill">Level ${(state.scaleIndex % SCALE_LEVELS.length) + 1} dari ${SCALE_LEVELS.length}</div>
@@ -1507,24 +2769,40 @@
       const lvlIndex = state.scaleIndex % SCALE_LEVELS.length;
       const lvl = SCALE_LEVELS[lvlIndex];
       const fb = document.getElementById('scaleFeedback');
-      if (state.scaleGuess === lvl.answer) {
+      const uname = state.currentUser?.username;
+      const isCorrect = state.scaleGuess === lvl.answer;
+
+      if (isCorrect) {
         fb.style.color = '#065f46';
         fb.textContent = `Tepat sekali! Untuk x = ${lvl.answer}, kedua ruas seimbang.`;
         state.scaleSolvedLevels[lvlIndex] = true;
-
-        const uname = state.currentUser?.username;
-        if (uname) {
-          const solvedCount = Object.keys(state.scaleSolvedLevels).filter((k) => state.scaleSolvedLevels[k]).length;
-          const gameScore = Math.round((solvedCount / SCALE_LEVELS.length) * 100);
-          const gameScores = readJson(STORAGE_KEYS.GAME_SCORES, {});
-          const prev = typeof gameScores[uname] === 'number' ? gameScores[uname] : 0;
-          gameScores[uname] = Math.max(prev, gameScore);
-          writeJson(STORAGE_KEYS.GAME_SCORES, gameScores);
-          updateTeacherSummary();
-        }
       } else {
         fb.style.color = '#b91c1c';
         fb.textContent = `Belum seimbang untuk x = ${state.scaleGuess}. Coba sesuaikan kembali nilai x.`;
+      }
+
+      if (uname) {
+        const solvedCount = Object.keys(state.scaleSolvedLevels).filter((k) => state.scaleSolvedLevels[k]).length;
+        const gameScore = Math.round((solvedCount / SCALE_LEVELS.length) * 100);
+        const gameScores = readJson(STORAGE_KEYS.GAME_SCORES, {});
+        const prev = typeof gameScores[uname] === 'number' ? gameScores[uname] : 0;
+        gameScores[uname] = Math.max(prev, gameScore);
+        writeJson(STORAGE_KEYS.GAME_SCORES, gameScores);
+
+        const gameHistoryMap = readJson(STORAGE_KEYS.GAME_HISTORY, {});
+        const list = Array.isArray(gameHistoryMap[uname]) ? gameHistoryMap[uname] : [];
+        list.unshift({
+          level: lvlIndex + 1,
+          equation: `${lvl.left} = ${lvl.right}`,
+          guess: state.scaleGuess,
+          correct: isCorrect,
+          score: gameScores[uname],
+          playedAt: new Date().toLocaleString('id-ID')
+        });
+        gameHistoryMap[uname] = list.slice(0, 30);
+        writeJson(STORAGE_KEYS.GAME_HISTORY, gameHistoryMap);
+
+        updateTeacherSummary();
       }
     }
 
@@ -1540,7 +2818,7 @@
         <div class="panel-header">
           <div>
             <h3>Latihan Pilihan Ganda PLSV (10 Soal)</h3>
-            <p style="color:var(--muted); font-size:0.9rem;">Pilih jawaban terbaik lalu klik <strong>Kumpulkan Jawaban PG</strong>.</p>
+            <p style="color:var(--muted); font-size:0.9rem;">Pilihlah satu jawaban yang paling tepat! (10 poin/soal, skor maks. 100) lalu klik <strong>Kumpulkan Jawaban PG</strong>.</p>
           </div>
         </div>
         ${PLSV_MCQS.map((q, idx) => {
@@ -1593,17 +2871,38 @@
 
     function submitMcq() {
       let correct = 0;
+      const itemAnswers = {};
       PLSV_MCQS.forEach((q) => {
-        if (state.mcqAnswers[q.id] === q.answer) correct += 1;
+        const picked = state.mcqAnswers[q.id];
+        const isCorrect = picked === q.answer;
+        if (isCorrect) correct += 1;
+        itemAnswers[q.id] = {
+          pickedIndex: typeof picked === 'number' ? picked : null,
+          pickedLabel: typeof picked === 'number'
+            ? `${String.fromCharCode(65 + picked)}. ${q.options[picked]}`
+            : 'Tidak dijawab',
+          correctLabel: `${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}`,
+          isCorrect
+        };
       });
-      state.mcqScore = Math.round((correct / PLSV_MCQS.length) * 100);
+      state.mcqScore = correct * 10;
       state.mcqSubmitted = true;
 
       const scores = readJson(STORAGE_KEYS.MCQ_SCORES, {});
+      const detailsMap = readJson(STORAGE_KEYS.MCQ_DETAILS, {});
       const uname = state.currentUser?.username;
       if (uname) {
         scores[uname] = state.mcqScore;
         writeJson(STORAGE_KEYS.MCQ_SCORES, scores);
+
+        detailsMap[uname] = {
+          score: state.mcqScore,
+          correctCount: correct,
+          totalQuestions: PLSV_MCQS.length,
+          submittedAt: new Date().toLocaleString('id-ID'),
+          answers: itemAnswers
+        };
+        writeJson(STORAGE_KEYS.MCQ_DETAILS, detailsMap);
       }
 
       updateStudentProgress();
@@ -1613,26 +2912,27 @@
     }
 
     function renderEssaySection(panel) {
+      const currentUser = state.currentUser;
+      if (!currentUser || currentUser.role !== 'student') return;
       const essays = readJson(STORAGE_KEYS.ESSAYS, []);
-      const uname = state.currentUser?.username || '';
 
       panel.innerHTML = `
         <div class="panel-header">
           <div>
             <h3>Latihan Uraian PLSV (5 Soal)</h3>
-            <p style="color:var(--muted); font-size:0.9rem;">Tulis langkah penyelesaian dan/atau unggah foto tulisan tangan, lalu kirim ke daftar pemeriksaan guru.</p>
+            <p style="color:var(--muted); font-size:0.9rem;">Jawablah pertanyaan berikut dengan tepat! Tulis langkah penyelesaian dan/atau unggah foto tulisan tangan, lalu kirim ke daftar pemeriksaan guru.</p>
           </div>
         </div>
         ${PLSV_ESSAYS.map((item) => {
           const draft = state.essayDrafts[item.id] || { text: '', photoDataUrl: '', photoName: '', photoRemoved: false };
-          const saved = essays.find((e) => e.studentUsername === uname && Number(e.questionId) === Number(item.id));
+          const saved = essays.find((e) => isEssayOwnedByStudent(e, currentUser) && Number(e.questionId) === Number(item.id));
           const currentPhoto = draft.photoRemoved ? '' : (draft.photoDataUrl || saved?.photoDataUrl || '');
 
           return `
             <div class="topic-card">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
-                <div style="font-weight:800;">Soal ${item.id}. ${escapeHtml(item.question)}</div>
-                ${saved ? `<span class="chip ${saved.status === 'verified' ? 'chip-verified' : 'chip-pending'}">${saved.status === 'verified' ? `Tervalidasi (Skor ${saved.score}/4)` : 'Menunggu Validasi Guru'}</span>` : ''}
+                <div style="font-weight:800; white-space:pre-line;">Soal ${item.id}. ${escapeHtml(item.question)}</div>
+                ${saved ? `<span class="chip ${saved.status === 'verified' ? 'chip-verified' : 'chip-pending'}">${saved.status === 'verified' ? `Tervalidasi (Skor ${saved.score}/4)` : 'Belum Dinilai / Menunggu Validasi'}</span>` : ''}
               </div>
               <textarea rows="3" placeholder="Tulis langkah penyelesaianmu di sini..." oninput="onEssayTextChange(${item.id}, this.value)">${escapeHtml(draft.text !== undefined && draft.text !== '' ? draft.text : (saved?.answerText || ''))}</textarea>
               <div class="upload-box">
@@ -1676,6 +2976,8 @@
     }
 
     function deleteEssayPhoto(qId) {
+      const currentUser = state.currentUser;
+      if (!currentUser || currentUser.role !== 'student') return;
       const confirmed = confirm('Apakah Anda yakin ingin menghapus foto jawaban yang sudah diunggah?');
       if (!confirmed) return;
 
@@ -1691,9 +2993,8 @@
       if (inputEl) inputEl.value = '';
 
       const essays = readJson(STORAGE_KEYS.ESSAYS, []);
-      const uname = state.currentUser?.username || '';
       const updated = essays.map((e) => (
-        e.studentUsername === uname && Number(e.questionId) === Number(qId)
+        isEssayOwnedByStudent(e, currentUser) && Number(e.questionId) === Number(qId)
           ? { ...e, photoDataUrl: '', photoName: '' }
           : e
       ));
@@ -1724,12 +3025,16 @@
     }
 
     async function submitEssayItem(qId) {
+      const user = state.currentUser;
+      if (!user || user.role !== 'student') {
+        showAlert('Akses ditolak. Hanya peserta didik yang dapat mengunggah jawaban uraian.', 'error');
+        return;
+      }
+
       const draft = state.essayDrafts[qId] || {};
       const essays = readJson(STORAGE_KEYS.ESSAYS, []);
-      const user = state.currentUser;
-      if (!user) return;
 
-      const existing = essays.find((e) => e.studentUsername === user.username && Number(e.questionId) === Number(qId));
+      const existing = essays.find((e) => isEssayOwnedByStudent(e, user) && Number(e.questionId) === Number(qId));
       const answerText = (draft.text !== undefined && draft.text !== '' ? draft.text : (existing?.answerText || '')).trim();
       const photoDataUrl = draft.photoRemoved ? '' : (draft.photoDataUrl || existing?.photoDataUrl || '');
       const photoName = draft.photoRemoved ? '' : (draft.photoName || existing?.photoName || '');
@@ -1739,8 +3044,10 @@
         return;
       }
 
+      const uploadedAt = new Date().toLocaleString('id-ID');
       const record = {
-        id: existing?.id || `ess_${user.username}_q${qId}_${Date.now()}`,
+        id: existing?.id || `ess_${user.id}_q${qId}_${Date.now()}`,
+        studentId: user.id,
         studentUsername: user.username,
         studentName: user.name,
         className: user.className || 'VIII A',
@@ -1751,10 +3058,10 @@
         status: 'pending',
         score: null,
         feedback: '',
-        createdAt: new Date().toLocaleString('id-ID')
+        createdAt: uploadedAt
       };
 
-      const nextEssays = essays.filter((e) => !(e.studentUsername === user.username && Number(e.questionId) === Number(qId)));
+      const nextEssays = essays.filter((e) => !(isEssayOwnedByStudent(e, user) && Number(e.questionId) === Number(qId)));
       nextEssays.unshift(record);
       writeJson(STORAGE_KEYS.ESSAYS, nextEssays);
 
@@ -1774,15 +3081,21 @@
     function updateTeacherSummary() {
       const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
       const students = users.filter((u) => u.role === 'student');
+      const activeClasses = getActiveClasses();
       const essays = readJson(STORAGE_KEYS.ESSAYS, []);
       const pendingCount = essays.filter((e) => e.status !== 'verified').length;
       const el = document.getElementById('teacherStatsText');
       if (el) {
-        el.textContent = `${students.length} Siswa Terdaftar • ${essays.length} Kiriman Uraian • ${pendingCount} Menunggu Validasi`;
+        el.textContent = `${activeClasses.length} Kelas Aktif • ${students.length} Siswa • ${pendingCount} Uraian Belum Dinilai`;
       }
     }
 
     function openTeacherSection(section) {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') {
+        showAlert('Akses ditolak. Fitur ini hanya untuk pendidik / guru.', 'error');
+        goHome();
+        return;
+      }
       state.teacherSection = section;
       ['students', 'content', 'grading', 'report'].forEach((key) => {
         const btn = document.getElementById(`teaMenu${key.charAt(0).toUpperCase() + key.slice(1)}`);
@@ -1796,17 +3109,225 @@
       else if (section === 'report') renderTeacherReport(panel);
     }
 
+    /* ==================== MULTIKELAS: KELOLA KELAS & SISWA ==================== */
+    function handleAddClass(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById('newClassName');
+      const name = (inputEl?.value || '').trim();
+      if (!name) return;
+
+      const classes = getClassesList();
+      if (classes.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+        showAlert(`Kelas "${name}" sudah terdaftar.`, 'warning');
+        return;
+      }
+
+      classes.push({
+        id: 'cls-' + Date.now(),
+        name,
+        archived: false
+      });
+      writeJson(STORAGE_KEYS.CLASSES, classes);
+      updateTeacherSummary();
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+      showAlert(`Kelas "${name}" berhasil ditambahkan.`, 'success');
+    }
+
+    function handleRenameClass(classId) {
+      const classes = getClassesList();
+      const target = classes.find((c) => c.id === classId);
+      if (!target) return;
+
+      const nextName = prompt(`Edit nama kelas "${target.name}":`, target.name);
+      if (!nextName) return;
+      const trimmed = nextName.trim();
+      if (!trimmed || trimmed === target.name) return;
+
+      if (classes.some((c) => c.id !== classId && c.name.toLowerCase() === trimmed.toLowerCase())) {
+        showAlert(`Nama kelas "${trimmed}" sudah digunakan.`, 'warning');
+        return;
+      }
+
+      const oldName = target.name;
+      target.name = trimmed;
+      writeJson(STORAGE_KEYS.CLASSES, classes);
+
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const updatedUsers = users.map((u) => (
+        u.role === 'student' && String(u.className || '').toLowerCase() === oldName.toLowerCase()
+          ? { ...u, className: trimmed }
+          : u
+      ));
+      writeJson(STORAGE_KEYS.USERS, updatedUsers);
+
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const updatedEssays = essays.map((e) => (
+        String(e.className || '').toLowerCase() === oldName.toLowerCase()
+          ? { ...e, className: trimmed }
+          : e
+      ));
+      writeJson(STORAGE_KEYS.ESSAYS, updatedEssays);
+
+      if (state.studentClassFilter === oldName) state.studentClassFilter = trimmed;
+      if (state.gradingClassFilter === oldName) state.gradingClassFilter = trimmed;
+      if (state.reportClassFilter === oldName) state.reportClassFilter = trimmed;
+
+      updateTeacherSummary();
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+      showAlert(`Nama kelas diubah dari "${oldName}" menjadi "${trimmed}".`, 'success');
+    }
+
+    function toggleArchiveClass(classId) {
+      const classes = getClassesList();
+      const target = classes.find((c) => c.id === classId);
+      if (!target) return;
+
+      const nextArchived = !target.archived;
+      target.archived = nextArchived;
+      writeJson(STORAGE_KEYS.CLASSES, classes);
+
+      if (nextArchived && state.studentClassFilter === target.name) {
+        state.studentClassFilter = 'ALL_ACTIVE';
+      }
+
+      updateTeacherSummary();
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+      showAlert(
+        nextArchived
+          ? `Kelas "${target.name}" diarsipkan. Riwayat nilai dan aktivitas tetap tersimpan.`
+          : `Kelas "${target.name}" diaktifkan kembali.`,
+        'success'
+      );
+    }
+
+    function handleDeleteClass(classId) {
+      const classes = getClassesList();
+      const target = classes.find((c) => c.id === classId);
+      if (!target) return;
+
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const enrolledStudents = users.filter(
+        (u) => u.role === 'student' && String(u.className || '').toLowerCase() === target.name.toLowerCase()
+      );
+
+      if (enrolledStudents.length > 0) {
+        showAlert(
+          `Kelas "${target.name}" masih memiliki ${enrolledStudents.length} peserta didik terdaftar. Pindahkan peserta didik ke kelas lain terlebih dahulu sebelum menghapus kelas secara permanen.`,
+          'warning'
+        );
+        return;
+      }
+
+      const confirmed = confirm(
+        `Hapus permanen kelas "${target.name}"? Akun peserta didik dan riwayat nilai/jawaban/game tidak akan dihapus.`
+      );
+      if (!confirmed) return;
+
+      const remaining = classes.filter((c) => c.id !== classId);
+      writeJson(STORAGE_KEYS.CLASSES, remaining);
+
+      if (state.studentClassFilter === target.name) state.studentClassFilter = 'ALL_ACTIVE';
+      if (state.gradingClassFilter === target.name) state.gradingClassFilter = 'ALL_ACTIVE';
+      if (state.reportClassFilter === target.name) state.reportClassFilter = 'ALL_ACTIVE';
+
+      updateTeacherSummary();
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+      showAlert(`Kelas "${target.name}" berhasil dihapus dari daftar kelas aktif.`, 'success');
+    }
+
+    function moveStudentToClass(username, newClassName) {
+      if (!newClassName) return;
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const target = users.find((u) => u.role === 'student' && u.username === username);
+      if (!target) return;
+
+      const prevClass = target.className || 'VIII A';
+      target.className = newClassName;
+      writeJson(STORAGE_KEYS.USERS, users);
+
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const updatedEssays = essays.map((e) => (
+        isEssayOwnedByStudent(e, target) ? { ...e, className: newClassName } : e
+      ));
+      writeJson(STORAGE_KEYS.ESSAYS, updatedEssays);
+
+      if (state.currentUser && state.currentUser.username === username) {
+        state.currentUser.className = newClassName;
+      }
+
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+      showAlert(`Peserta didik ${target.name} dipindahkan dari ${prevClass} ke ${newClassName}. Riwayat belajar tetap aman.`, 'success');
+    }
+
     function renderTeacherStudents(panel) {
       const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
       const students = users.filter((u) => u.role === 'student');
+      const allClasses = getClassesList();
+      const activeClasses = getActiveClasses();
+      const archivedClasses = getArchivedClasses();
+
+      const query = (state.studentSearchQuery || '').trim().toLowerCase();
+      const filteredStudents = students.filter((s) => {
+        const sClass = String(s.className || '').trim();
+        let matchClass = true;
+        if (state.studentClassFilter === 'ARCHIVED') {
+          matchClass = archivedClasses.some((c) => c.name.toLowerCase() === sClass.toLowerCase());
+        } else if (state.studentClassFilter && state.studentClassFilter !== 'ALL_ACTIVE' && state.studentClassFilter !== 'ALL') {
+          matchClass = sClass.toLowerCase() === state.studentClassFilter.toLowerCase();
+        }
+        const matchSearch = !query
+          || String(s.name || '').toLowerCase().includes(query)
+          || String(s.username || '').toLowerCase().includes(query);
+        return matchClass && matchSearch;
+      });
 
       panel.innerHTML = `
         <div class="panel-header">
           <div>
-            <h3>1. Kelola Peserta Didik</h3>
-            <p style="color:var(--muted); font-size:0.9rem;">Tambah akun siswa baru, kelola keaktifan akun, atau hapus akun siswa di <code>localStorage</code>.</p>
+            <h3>1. Kelola Peserta Didik &amp; Multikelas</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">Kelola kelas (aktif/arsip/hapus), tambah akun siswa, pindah kelas, dan cari peserta didik.</p>
           </div>
         </div>
+
+        <div class="topic-card" style="margin-bottom:20px;">
+          <h4 style="margin-bottom:12px;">Pengelolaan Kelas (${activeClasses.length} Aktif, ${archivedClasses.length} Diarsipkan)</h4>
+          <form onsubmit="handleAddClass(event)" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <input id="newClassName" type="text" required placeholder="Nama kelas baru, contoh: VIII D" style="max-width:260px;" />
+            <button type="submit" class="btn btn-mint btn-sm">+ Tambah Kelas</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Kelas</th>
+                  <th>Status</th>
+                  <th>Jumlah Siswa</th>
+                  <th>Aksi Kelas</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${allClasses.map((cls) => {
+                  const count = students.filter((s) => String(s.className || '').toLowerCase() === cls.name.toLowerCase()).length;
+                  return `
+                    <tr>
+                      <td><strong>${escapeHtml(cls.name)}</strong></td>
+                      <td><span class="chip ${cls.archived ? 'chip-pending' : 'chip-verified'}">${cls.archived ? 'Diarsipkan' : 'Aktif'}</span></td>
+                      <td>${count} siswa</td>
+                      <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="handleRenameClass('${escapeHtml(cls.id)}')">Edit Nama</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="toggleArchiveClass('${escapeHtml(cls.id)}')">
+                          ${cls.archived ? 'Aktifkan Kembali' : 'Arsipkan'}
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="handleDeleteClass('${escapeHtml(cls.id)}')">Hapus Kelas</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <form onsubmit="handleAddStudent(event)" class="topic-card" style="margin-bottom:20px;">
           <h4 style="margin-bottom:12px;">Tambah Akun Siswa Baru</h4>
           <div class="grid-2">
@@ -1816,7 +3337,9 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="newStuClass">Kelas</label>
-              <input id="newStuClass" type="text" value="VIII A" required />
+              <select id="newStuClass" required>
+                ${activeClasses.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')}
+              </select>
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="newStuUser">Username</label>
@@ -1831,6 +3354,23 @@
             <button type="submit" class="btn btn-primary btn-sm">+ Tambah Siswa</button>
           </div>
         </form>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="studentClassFilterSelect">Filter Kelas Peserta Didik</label>
+            <select id="studentClassFilterSelect" onchange="onStudentClassFilterChange(this.value)">
+              <option value="ALL_ACTIVE" ${state.studentClassFilter === 'ALL_ACTIVE' ? 'selected' : ''}>Semua Kelas Aktif</option>
+              ${activeClasses.map((c) => `<option value="${escapeHtml(c.name)}" ${state.studentClassFilter === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+              ${archivedClasses.length > 0 ? `<option value="ARCHIVED" ${state.studentClassFilter === 'ARCHIVED' ? 'selected' : ''}>Kelas Diarsipkan</option>` : ''}
+              <option value="ALL" ${state.studentClassFilter === 'ALL' ? 'selected' : ''}>Semua Kelas (Termasuk Arsip)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="studentSearchInput">Cari Nama atau Username</label>
+            <input id="studentSearchInput" type="text" value="${escapeHtml(state.studentSearchQuery)}" placeholder="Ketik nama atau username..." oninput="onStudentSearchInput(this.value)" />
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -1838,16 +3378,28 @@
                 <th>Nama Siswa</th>
                 <th>Username</th>
                 <th>Kelas</th>
+                <th>Pindah Kelas</th>
                 <th>Status</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              ${students.map((s) => `
+              ${filteredStudents.length === 0 ? `
+                <tr><td colspan="6" style="color:var(--muted);">Tidak ada peserta didik sesuai filter.</td></tr>
+              ` : filteredStudents.map((s) => `
                 <tr>
                   <td><strong>${escapeHtml(s.name)}</strong></td>
                   <td><code>${escapeHtml(s.username)}</code></td>
-                  <td>${escapeHtml(s.className || 'VIII')}</td>
+                  <td><span class="chip chip-verified">${escapeHtml(s.className || 'VIII A')}</span></td>
+                  <td>
+                    <select aria-label="Pindah kelas ${escapeHtml(s.name)}" style="padding:6px 10px; font-size:0.84rem;" onchange="moveStudentToClass('${escapeHtml(s.username)}', this.value)">
+                      ${allClasses.map((c) => `
+                        <option value="${escapeHtml(c.name)}" ${String(s.className || '').toLowerCase() === c.name.toLowerCase() ? 'selected' : ''}>
+                          ${escapeHtml(c.name)}${c.archived ? ' (Arsip)' : ''}
+                        </option>
+                      `).join('')}
+                    </select>
+                  </td>
                   <td><span class="chip ${s.active !== false ? 'chip-verified' : 'chip-inactive'}">${s.active !== false ? 'Aktif' : 'Nonaktif'}</span></td>
                   <td style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="btn btn-outline btn-sm" onclick="toggleStudentActive('${escapeHtml(s.username)}')">
@@ -1863,6 +3415,16 @@
           </table>
         </div>
       `;
+    }
+
+    function onStudentClassFilterChange(val) {
+      state.studentClassFilter = val || 'ALL_ACTIVE';
+      renderTeacherStudents(document.getElementById('teacherPanel'));
+    }
+
+    function onStudentSearchInput(val) {
+      state.studentSearchQuery = val || '';
+      renderTeacherStudents(document.getElementById('teacherPanel'));
     }
 
     function handleAddStudent(event) {
@@ -1892,7 +3454,7 @@
       writeJson(STORAGE_KEYS.USERS, users);
       updateTeacherSummary();
       renderTeacherStudents(document.getElementById('teacherPanel'));
-      showAlert(`Akun siswa ${name} (${username}) berhasil dibuat.`, 'success');
+      showAlert(`Akun siswa ${name} (${username}) berhasil dibuat di kelas ${className}.`, 'success');
     }
 
     function toggleStudentActive(username) {
@@ -1916,68 +3478,97 @@
       if (state.selectedReportStudent === username) {
         state.selectedReportStudent = '';
       }
+      if (state.selectedGradingStudent === target.id || state.selectedGradingStudent === username) {
+        state.selectedGradingStudent = '';
+      }
 
       updateTeacherSummary();
       renderTeacherStudents(document.getElementById('teacherPanel'));
       showAlert(`Akun peserta didik ${target.name} (${target.username}) telah dihapus.`, 'success');
     }
 
+    /* ==================== 2. KELOLA MATERI & MODUL PDF PLSV ==================== */
     function renderTeacherContent(panel) {
-      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
-      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
-      const students = users.filter((u) => u.role === 'student');
-      const progressMap = readJson(STORAGE_KEYS.MATERIAL_PROGRESS, {});
+      const subtopics = getSubtopicsList();
+      const seedCount = subtopics.filter((s) => s.isSeed).length;
       const showExp = Boolean(readJson(STORAGE_KEYS.SHOW_EXP, true));
 
       panel.innerHTML = `
         <div class="panel-header">
           <div>
-            <h3>2. Kelola Materi &amp; Modul PDF PLSV</h3>
-            <p style="color:var(--muted); font-size:0.9rem;">Tambahkan ringkasan materi, file PDF (maks. 1,5 MB), dan pantau status belajar siswa.</p>
+            <h3 style="font-size:1.35rem; font-weight:800;">2. Kelola Materi &amp; Modul PDF PLSV</h3>
+            <p style="color:var(--muted); font-size:0.95rem; margin-top:2px;">
+              Kelola PDF ${seedCount || 4} submateri awal, tambah submateri baru, edit, hapus, dan atur publikasi.
+            </p>
           </div>
-          <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:0.86rem; cursor:pointer;">
-            <input type="checkbox" style="width:auto;" ${showExp ? 'checked' : ''} onchange="toggleShowExplanation(this.checked)" />
-            Tampilkan pembahasan PG ke siswa
-          </label>
+          <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:0.92rem; cursor:pointer; color:var(--text);">
+              <input
+                type="checkbox"
+                style="width:18px; height:18px; accent-color:var(--primary); cursor:pointer;"
+                ${showExp ? 'checked' : ''}
+                onchange="toggleShowExplanation(this.checked)"
+              />
+              Tampilkan pembahasan PG ke siswa
+            </label>
+            <button type="button" class="btn btn-purple" onclick="openAddSubtopicModal()">
+              + Tambah Submateri
+            </button>
+          </div>
         </div>
 
-        <form onsubmit="handleAddMaterial(event)" class="topic-card" style="margin-bottom:20px;">
-          <h4 style="margin-bottom:12px;">Tambah Materi &amp; File PDF</h4>
-          <div class="form-group">
-            <label for="matTitle">Judul Materi</label>
-            <input id="matTitle" type="text" required placeholder="Contoh: LKPD Persamaan Linear Satu Variabel" />
-          </div>
-          <div class="form-group">
-            <label for="matSummary">Ringkasan Materi</label>
-            <textarea id="matSummary" rows="2" required placeholder="Tuliskan ringkasan materi atau petunjuk modul PDF..."></textarea>
-          </div>
-          <div class="form-group">
-            <label for="matPdf">File PDF Materi (Opsional, maks. 1,5 MB)</label>
-            <input id="matPdf" type="file" accept=".pdf,application/pdf" />
-          </div>
-          <button type="submit" class="btn btn-primary btn-sm">+ Simpan Materi</button>
-        </form>
+        <h4 style="font-size:1.15rem; font-weight:800; margin-bottom:14px;">
+          Daftar Submateri PLSV (${subtopics.length})
+        </h4>
 
-        <h4 style="margin-bottom:10px;">Daftar Materi Tersimpan (${materials.length})</h4>
-        ${materials.map((m) => {
-          const studiedStudents = students.filter((s) => Array.isArray(progressMap[s.username]) && progressMap[s.username].includes(m.id));
-          const unstudiedStudents = students.filter((s) => !Array.isArray(progressMap[s.username]) || !progressMap[s.username].includes(m.id));
-
+        ${subtopics.map((sub, idx) => {
+          const isPublished = sub.published !== false;
+          const orderNum = Number(sub.order) || idx + 1;
           return `
-            <div class="topic-card">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
-                <div>
-                  <h4 style="font-size:1rem;">${escapeHtml(m.title)}</h4>
-                  <p style="color:var(--muted); font-size:0.9rem; margin-top:4px;">${escapeHtml(m.summary)}</p>
-                  <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                    ${renderPdfDownloadLink(m)}
-                  </div>
+            <div class="subtopic-mgr-card">
+              <div class="subtopic-mgr-top">
+                <div class="subtopic-badges">
+                  <span class="pill-order">Urutan ${orderNum}</span>
+                  <span class="${isPublished ? 'pill-pub' : 'pill-draft'}">${isPublished ? 'Dipublikasikan' : 'Draf'}</span>
+                  ${sub.isSeed ? '<span class="pill-seed">Submateri Awal</span>' : ''}
                 </div>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteMaterial('${escapeHtml(m.id)}')">Hapus</button>
+                <div class="subtopic-actions">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="triggerInlineSubtopicPdfUpload('${escapeHtml(sub.id)}')">
+                    Unggah PDF
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleSubtopicPublish('${escapeHtml(sub.id)}')">
+                    ${isPublished ? 'Jadikan Draf' : 'Publikasikan'}
+                  </button>
+                  <button type="button" class="btn btn-purple btn-sm" onclick="openEditSubtopicModal('${escapeHtml(sub.id)}')">
+                    Edit
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteSubtopic('${escapeHtml(sub.id)}')">
+                    Hapus
+                  </button>
+                </div>
               </div>
-              <div class="rubric-box" style="margin-top:12px; margin-bottom:0;">
-                <div><strong>Sudah Dipelajari (${studiedStudents.length}):</strong> ${studiedStudents.length > 0 ? studiedStudents.map((s) => `${escapeHtml(s.name)} (${escapeHtml(s.username)})`).join(', ') : 'Belum ada'}</div>
-                <div style="margin-top:4px;"><strong>Belum Dipelajari (${unstudiedStudents.length}):</strong> ${unstudiedStudents.length > 0 ? unstudiedStudents.map((s) => `${escapeHtml(s.name)} (${escapeHtml(s.username)})`).join(', ') : 'Semua siswa sudah mempelajari'}</div>
+
+              <h4 style="font-size:1.18rem; font-weight:800; margin-bottom:6px; color:var(--text);">
+                ${escapeHtml(sub.title)}
+              </h4>
+
+              <p style="color:var(--muted); font-size:0.95rem; margin-bottom:10px;">
+                <strong style="color:#475569;">Tujuan Pembelajaran:</strong> ${escapeHtml(sub.objective)}
+              </p>
+
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.92rem;">
+                <strong>File PDF:</strong>
+                ${sub.pdfDataUrl ? `
+                  <span style="color:#047857; font-weight:700;">${escapeHtml(sub.pdfName || 'modul-plsv.pdf')}</span>
+                  <a href="${sub.pdfDataUrl}" download="${escapeHtml((sub.pdfName || sub.title + '.pdf').replace(/"/g, ''))}" class="btn btn-outline btn-sm">
+                    Unduh PDF
+                  </a>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="removeSubtopicPdf('${escapeHtml(sub.id)}')">
+                    Hapus PDF
+                  </button>
+                ` : `
+                  <span style="color:var(--muted);">Belum ada PDF diunggah</span>
+                `}
               </div>
             </div>
           `;
@@ -1985,18 +3576,55 @@
       `;
     }
 
-    async function handleAddMaterial(event) {
+    function openAddSubtopicModal() {
+      const subtopics = getSubtopicsList();
+      const nextOrder = subtopics.length + 1;
+      state.inlinePdfTargetSubtopicId = '';
+      document.getElementById('subtopicModalTitle').textContent = 'Tambah Submateri PLSV';
+      document.getElementById('subtopicEditId').value = '';
+      document.getElementById('subtopicOrderInput').value = String(nextOrder);
+      document.getElementById('subtopicPublishedInput').value = 'true';
+      document.getElementById('subtopicTitleInput').value = '';
+      document.getElementById('subtopicObjectiveInput').value = '';
+      document.getElementById('subtopicSummaryInput').value = '';
+      document.getElementById('subtopicPdfInput').value = '';
+      document.getElementById('subtopicModal').classList.remove('hidden');
+    }
+
+    function openEditSubtopicModal(subtopicId) {
+      const subtopics = getSubtopicsList();
+      const sub = subtopics.find((s) => s.id === subtopicId);
+      if (!sub) return;
+      document.getElementById('subtopicModalTitle').textContent = 'Edit Submateri PLSV';
+      document.getElementById('subtopicEditId').value = sub.id;
+      document.getElementById('subtopicOrderInput').value = String(sub.order || 1);
+      document.getElementById('subtopicPublishedInput').value = sub.published !== false ? 'true' : 'false';
+      document.getElementById('subtopicTitleInput').value = sub.title || '';
+      document.getElementById('subtopicObjectiveInput').value = sub.objective || '';
+      document.getElementById('subtopicSummaryInput').value = sub.summary || '';
+      document.getElementById('subtopicPdfInput').value = '';
+      document.getElementById('subtopicModal').classList.remove('hidden');
+    }
+
+    function closeSubtopicModal() {
+      document.getElementById('subtopicModal').classList.add('hidden');
+    }
+
+    async function handleSaveSubtopicModal(event) {
       event.preventDefault();
-      const title = document.getElementById('matTitle').value.trim();
-      const summary = document.getElementById('matSummary').value.trim();
-      const fileInput = document.getElementById('matPdf');
+      const editId = document.getElementById('subtopicEditId').value.trim();
+      const order = Math.max(1, Number(document.getElementById('subtopicOrderInput').value) || 1);
+      const published = document.getElementById('subtopicPublishedInput').value === 'true';
+      const title = document.getElementById('subtopicTitleInput').value.trim();
+      const objective = document.getElementById('subtopicObjectiveInput').value.trim();
+      const summaryInput = document.getElementById('subtopicSummaryInput').value.trim();
+      const fileInput = document.getElementById('subtopicPdfInput');
       const file = fileInput?.files?.[0] || null;
 
-      if (!title || !summary) return;
+      if (!title || !objective) return;
 
       let pdfName = '';
       let pdfDataUrl = '';
-
       if (file) {
         const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
         if (!isPdf) {
@@ -2004,7 +3632,7 @@
           return;
         }
         if (file.size > MAX_PDF_BYTES) {
-          showAlert('Ukuran file PDF maksimal 1,5 MB agar aman disimpan di localStorage.', 'warning');
+          showAlert('Ukuran file PDF maksimal 1,5 MB.', 'warning');
           return;
         }
         try {
@@ -2016,32 +3644,129 @@
         }
       }
 
-      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
-      materials.unshift({
-        id: 'mat_' + Date.now(),
-        title,
-        summary,
-        pdfName,
-        pdfDataUrl
-      });
+      const list = getSubtopicsList();
+      if (editId) {
+        const idx = list.findIndex((s) => s.id === editId);
+        if (idx !== -1) {
+          const prev = list[idx];
+          list[idx] = {
+            ...prev,
+            order,
+            published,
+            title,
+            objective,
+            summary: summaryInput || objective || prev.summary,
+            pdfName: pdfDataUrl ? pdfName : prev.pdfName,
+            pdfDataUrl: pdfDataUrl ? pdfDataUrl : prev.pdfDataUrl
+          };
+        }
+      } else {
+        list.push({
+          id: 'sub_custom_' + Date.now(),
+          order,
+          title,
+          objective,
+          keywords: title.toLowerCase().split(/\s+/).filter(Boolean),
+          summary: summaryInput || objective,
+          isSeed: false,
+          published,
+          pdfName,
+          pdfDataUrl,
+          allowDownload: true
+        });
+      }
 
       try {
-        writeJson(STORAGE_KEYS.MATERIALS, materials);
+        saveSubtopicsList(list);
       } catch (e) {
-        showAlert('Penyimpanan localStorage penuh. Hapus materi lama atau pilih file PDF yang lebih kecil.', 'error');
+        showAlert('Penyimpanan browser penuh. Hapus PDF lama atau gunakan ukuran PDF lebih kecil.', 'error');
         return;
       }
 
+      closeSubtopicModal();
       renderTeacherContent(document.getElementById('teacherPanel'));
-      showAlert('Materi berhasil ditambahkan dan siap diunduh siswa.', 'success');
+      showAlert(editId ? 'Submateri berhasil diperbarui.' : 'Submateri baru berhasil ditambahkan.', 'success');
     }
 
-    function deleteMaterial(id) {
-      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
-      const filtered = materials.filter((m) => m.id !== id);
-      writeJson(STORAGE_KEYS.MATERIALS, filtered);
+    function triggerInlineSubtopicPdfUpload(subtopicId) {
+      state.inlinePdfTargetSubtopicId = subtopicId;
+      const input = document.getElementById('inlineSubtopicPdfInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    async function handleInlineSubtopicPdfUpload(inputEl) {
+      const file = inputEl?.files?.[0];
+      const targetId = state.inlinePdfTargetSubtopicId;
+      if (!file || !targetId) return;
+
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (!isPdf) {
+        showAlert('File harus berformat PDF (.pdf).', 'warning');
+        return;
+      }
+      if (file.size > MAX_PDF_BYTES) {
+        showAlert('Ukuran file PDF maksimal 1,5 MB.', 'warning');
+        return;
+      }
+
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        const list = getSubtopicsList();
+        const updated = list.map((s) => (
+          s.id === targetId
+            ? { ...s, pdfName: file.name, pdfDataUrl: dataUrl, allowDownload: true }
+            : s
+        ));
+        saveSubtopicsList(updated);
+        renderTeacherContent(document.getElementById('teacherPanel'));
+        showAlert(`PDF "${file.name}" berhasil diunggah ke submateri.`, 'success');
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    }
+
+    function removeSubtopicPdf(subtopicId) {
+      if (!confirm('Hapus file PDF dari submateri ini?')) return;
+      const list = getSubtopicsList();
+      const updated = list.map((s) => (
+        s.id === subtopicId ? { ...s, pdfName: '', pdfDataUrl: '' } : s
+      ));
+      saveSubtopicsList(updated);
       renderTeacherContent(document.getElementById('teacherPanel'));
-      showAlert('Materi dihapus.', 'info');
+      showAlert('File PDF submateri dihapus.', 'info');
+    }
+
+    function toggleSubtopicPublish(subtopicId) {
+      const list = getSubtopicsList();
+      const target = list.find((s) => s.id === subtopicId);
+      if (!target) return;
+      const nextPub = target.published === false ? true : false;
+      const updated = list.map((s) => (s.id === subtopicId ? { ...s, published: nextPub } : s));
+      saveSubtopicsList(updated);
+      renderTeacherContent(document.getElementById('teacherPanel'));
+      showAlert(
+        nextPub
+          ? `Submateri "${target.title}" dipublikasikan ke siswa.`
+          : `Submateri "${target.title}" dijadikan Draf (disembunyikan dari siswa).`,
+        'success'
+      );
+    }
+
+    function deleteSubtopic(subtopicId) {
+      const list = getSubtopicsList();
+      const target = list.find((s) => s.id === subtopicId);
+      if (!target) return;
+      const msg = target.isSeed
+        ? `Hapus submateri awal "${target.title}" beserta PDF-nya?`
+        : `Hapus submateri "${target.title}"?`;
+      if (!confirm(msg)) return;
+      const remaining = list.filter((s) => s.id !== subtopicId);
+      saveSubtopicsList(remaining);
+      renderTeacherContent(document.getElementById('teacherPanel'));
+      showAlert(`Submateri "${target.title}" dihapus.`, 'info');
     }
 
     function toggleShowExplanation(checked) {
@@ -2049,16 +3774,208 @@
       showAlert(`Pengaturan pembahasan PG ${checked ? 'diaktifkan' : 'disembunyikan'}.`, 'info');
     }
 
-    function renderTeacherGrading(panel) {
+    function onGradingClassFilterChange(val) {
+      state.gradingClassFilter = val || 'ALL_ACTIVE';
+      state.selectedGradingStudent = '';
+      renderTeacherGrading(document.getElementById('teacherPanel'));
+    }
+
+    function onGradingStudentChange(studentId) {
+      state.selectedGradingStudent = studentId || '';
+      renderTeacherGrading(document.getElementById('teacherPanel'));
+    }
+
+    function selectGradingStudentByClick(studentId) {
+      state.selectedGradingStudent = studentId || '';
+      renderTeacherGrading(document.getElementById('teacherPanel'));
+      const detailAnchor = document.getElementById('gradingStudentDetailSection');
+      if (detailAnchor) {
+        detailAnchor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function downloadSingleEssayPhoto(essayId) {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') return;
       const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const item = essays.find((e) => e.id === essayId);
+      if (!item || !item.photoDataUrl) {
+        showAlert('Foto jawaban tidak tersedia untuk diunduh.', 'warning');
+        return;
+      }
+      const extMatch = item.photoDataUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,/);
+      const ext = extMatch ? (extMatch[1] === 'jpeg' ? 'jpg' : extMatch[1]) : 'png';
+      const fileName = `${item.studentUsername || 'siswa'}_soal_${item.questionId}.${ext}`;
+      const a = document.createElement('a');
+      a.href = item.photoDataUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function downloadAllStudentPhotos(studentId) {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') return;
+      const student = getStudentAccountByIdentifier(studentId);
+      if (!student) {
+        showAlert('Akun peserta didik tidak ditemukan.', 'warning');
+        return;
+      }
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+      const studentPhotos = essays
+        .filter((e) => isEssayOwnedByStudent(e, student) && e.photoDataUrl)
+        .sort((a, b) => Number(a.questionId) - Number(b.questionId));
+
+      if (studentPhotos.length === 0) {
+        showAlert(`Peserta didik ${student.name} belum mengunggah foto jawaban.`, 'warning');
+        return;
+      }
+
+      if (typeof JSZip === 'undefined') {
+        studentPhotos.forEach((p) => downloadSingleEssayPhoto(p.id));
+        return;
+      }
+
+      const zip = new JSZip();
+      studentPhotos.forEach((p) => {
+        const parts = p.photoDataUrl.split(',');
+        if (parts.length < 2) return;
+        const mimeMatch = parts[0].match(/^data:image\/([a-zA-Z0-9+.-]+);base64/);
+        const ext = mimeMatch ? (mimeMatch[1] === 'jpeg' ? 'jpg' : mimeMatch[1]) : 'png';
+        const filename = `${student.username}_soal_${p.questionId}.${ext}`;
+        zip.file(filename, parts[1], { base64: true });
+      });
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Foto_Jawaban_${student.name.replace(/\s+/g, '_')}_${student.username}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showAlert(`Seluruh foto jawaban milik ${student.name} berhasil diunduh.`, 'success');
+    }
+
+    function filterStudentsByClassFilter(students, filterVal) {
+      const archivedClasses = getArchivedClasses();
+      if (!filterVal || filterVal === 'ALL_ACTIVE') {
+        return students.filter((s) => !archivedClasses.some((c) => c.name.toLowerCase() === String(s.className || '').toLowerCase()));
+      }
+      if (filterVal === 'ALL') {
+        return students;
+      }
+      if (filterVal === 'ARCHIVED') {
+        return students.filter((s) => archivedClasses.some((c) => c.name.toLowerCase() === String(s.className || '').toLowerCase()));
+      }
+      return students.filter((s) => String(s.className || '').toLowerCase() === filterVal.toLowerCase());
+    }
+
+    function renderTeacherGrading(panel) {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') return;
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const allStudents = users.filter((u) => u.role === 'student');
+      const activeClasses = getActiveClasses();
+      const archivedClasses = getArchivedClasses();
+      const students = filterStudentsByClassFilter(allStudents, state.gradingClassFilter);
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+
+      if (students.length > 0 && !students.some((s) => s.id === state.selectedGradingStudent)) {
+        state.selectedGradingStudent = students[0].id;
+      }
+      if (students.length === 0) {
+        state.selectedGradingStudent = '';
+      }
+
+      const selectedStudent = students.find((s) => s.id === state.selectedGradingStudent) || null;
+      const studentIndex = selectedStudent ? students.findIndex((s) => s.id === selectedStudent.id) + 1 : 0;
+      const studentEssays = selectedStudent
+        ? essays.filter((e) => isEssayOwnedByStudent(e, selectedStudent))
+        : [];
+      const photoCount = studentEssays.filter((e) => Boolean(e.photoDataUrl)).length;
 
       panel.innerHTML = `
         <div class="panel-header">
           <div>
             <h3>3. Pemeriksaan &amp; Validasi Jawaban Uraian</h3>
-            <p style="color:var(--muted); font-size:0.9rem;">Beri skor rubrik (0&ndash;4) dan catatan umpan balik untuk setiap jawaban siswa.</p>
+            <p style="color:var(--muted); font-size:0.9rem;">Pilih kelas terlebih dahulu, lalu pilih peserta didik untuk memeriksa jawaban dan foto soal 1&ndash;5.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div style="min-width:190px;">
+              <label for="gradingClassSelect" style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px;">Pilih Kelas</label>
+              <select id="gradingClassSelect" onchange="onGradingClassFilterChange(this.value)">
+                <option value="ALL_ACTIVE" ${state.gradingClassFilter === 'ALL_ACTIVE' ? 'selected' : ''}>Semua Kelas Aktif</option>
+                ${activeClasses.map((c) => `<option value="${escapeHtml(c.name)}" ${state.gradingClassFilter === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                ${archivedClasses.map((c) => `<option value="${escapeHtml(c.name)}" ${state.gradingClassFilter === c.name ? 'selected' : ''}>${escapeHtml(c.name)} (Arsip)</option>`).join('')}
+                <option value="ALL" ${state.gradingClassFilter === 'ALL' ? 'selected' : ''}>Semua Kelas</option>
+              </select>
+            </div>
+            <div style="min-width:240px;">
+              <label for="gradingStudentSelect" style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px;">Pilih Akun Peserta Didik</label>
+              <select id="gradingStudentSelect" onchange="onGradingStudentChange(this.value)">
+                ${students.length === 0
+                  ? '<option value="">Belum ada peserta didik di kelas ini</option>'
+                  : students.map((s, i) => `
+                    <option value="${escapeHtml(s.id)}" ${state.selectedGradingStudent === s.id ? 'selected' : ''}>
+                      Peserta Didik ${i + 1}: ${escapeHtml(s.name)} (${escapeHtml(s.className || 'VIII')})
+                    </option>
+                  `).join('')}
+              </select>
+            </div>
           </div>
         </div>
+
+        <div class="topic-card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <h4 style="font-size:1rem;">Daftar Peserta Didik (${students.length})</h4>
+            <span style="font-size:0.82rem; color:var(--muted);">Klik nama peserta didik untuk melihat jawaban teks &amp; foto soal 1&ndash;5</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Lengkap</th>
+                  <th>Username</th>
+                  <th>Kelas</th>
+                  <th>Status Uraian</th>
+                  <th>Status Foto</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${students.length === 0 ? `
+                  <tr><td colspan="5" style="color:var(--muted);">Belum ada peserta didik pada kelas yang dipilih.</td></tr>
+                ` : students.map((s) => {
+                  const sEssays = essays.filter((e) => isEssayOwnedByStudent(e, s));
+                  const hasAnswered = sEssays.some((e) => Boolean((e.answerText && e.answerText.trim()) || e.photoDataUrl));
+                  const hasPhoto = sEssays.some((e) => Boolean(e.photoDataUrl));
+                  const isActive = selectedStudent && selectedStudent.id === s.id;
+                  return `
+                    <tr class="${isActive ? 'active-student-row' : ''}">
+                      <td>
+                        <button type="button" class="student-name-link" onclick="selectGradingStudentByClick('${escapeHtml(s.id)}')">
+                          ${escapeHtml(s.name)}
+                        </button>
+                      </td>
+                      <td><code>${escapeHtml(s.username)}</code></td>
+                      <td>${escapeHtml(s.className || 'VIII')}</td>
+                      <td>
+                        <span class="chip ${hasAnswered ? 'chip-verified' : 'chip-pending'}">
+                          ${hasAnswered ? 'Sudah Menjawab' : 'Belum Menjawab'}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="chip ${hasPhoto ? 'chip-verified' : 'chip-inactive'}">
+                          ${hasPhoto ? 'Sudah Mengunggah Foto' : 'Belum Mengunggah Foto'}
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="rubric-box">
           <strong>Panduan Rubrik Skor Uraian (0&ndash;4):</strong>
           <ul>
@@ -2069,49 +3986,108 @@
             <li><strong>0:</strong> Tidak menjawab / tidak relevan.</li>
           </ul>
         </div>
-        ${essays.length === 0 ? `
-          <p style="color:var(--muted); padding:14px 0;">Belum ada kiriman jawaban uraian dari siswa.</p>
-        ` : essays.map((item) => `
-          <div class="topic-card">
-            <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+
+        <div id="gradingStudentDetailSection">
+        ${!selectedStudent ? `
+          <p style="color:var(--muted); padding:14px 0;">Belum ada akun peserta didik pada kelas yang dipilih.</p>
+        ` : `
+          <div class="topic-card" style="background:#f5f3ff; border-color:#ddd6fe; margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
               <div>
-                <strong>${escapeHtml(item.studentName)}</strong> (<code>${escapeHtml(item.studentUsername)}</code> &bull; ${escapeHtml(item.className || 'VIII')})
-                <div style="font-size:0.84rem; color:var(--muted);">Soal Uraian #${escapeHtml(item.questionId)} &bull; ${escapeHtml(item.createdAt || '')}</div>
+                <div class="badge-pill" style="background:#ede9fe; color:#5b21b6; margin-bottom:6px;">
+                  Peserta Didik ${studentIndex} &bull; Kelas ${escapeHtml(selectedStudent.className || 'VIII A')}
+                </div>
+                <h4 style="font-size:1.12rem;">${escapeHtml(selectedStudent.name)} (<code>${escapeHtml(selectedStudent.username)}</code>)</h4>
+                <div style="font-size:0.86rem; color:var(--muted); margin-top:2px;">
+                  Kelas: <strong>${escapeHtml(selectedStudent.className || 'VIII A')}</strong> &bull;
+                  Foto terunggah: <strong>${photoCount} foto</strong>
+                </div>
               </div>
-              <span class="chip ${item.status === 'verified' ? 'chip-verified' : 'chip-pending'}">
-                ${item.status === 'verified' ? `Tervalidasi (${item.score}/4)` : 'Menunggu Validasi'}
-              </span>
-            </div>
-            <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; font-size:0.94rem;">
-              ${item.answerText ? escapeHtml(item.answerText) : '<em style="color:var(--muted);">Tidak ada jawaban teks.</em>'}
-            </div>
-            ${item.photoDataUrl ? `
-              <div class="photo-preview-wrap" style="margin-bottom:12px;">
-                <img src="${item.photoDataUrl}" alt="Foto Jawaban Siswa" class="photo-preview-img" onclick="openPhotoLightbox(this.src)" />
-                <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">Klik foto untuk memperbesar</div>
+              <div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="downloadAllStudentPhotos('${escapeHtml(selectedStudent.id)}')">
+                  &#11015;&#65039; Unduh Semua Foto (${photoCount})
+                </button>
               </div>
-            ` : ''}
-            <div class="grid-2">
-              <div class="form-group" style="margin-bottom:0;">
-                <label for="score_${escapeHtml(item.id)}">Skor Rubrik (0&ndash;4)</label>
-                <select id="score_${escapeHtml(item.id)}">
-                  ${[0, 1, 2, 3, 4].map((sc) => `<option value="${sc}" ${Number(item.score) === sc ? 'selected' : ''}>${sc}</option>`).join('')}
-                </select>
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label for="fb_${escapeHtml(item.id)}">Catatan / Umpan Balik Guru</label>
-                <input id="fb_${escapeHtml(item.id)}" type="text" value="${escapeHtml(item.feedback || '')}" placeholder="Tulis umpan balik singkat..." />
-              </div>
-            </div>
-            <div style="margin-top:12px;">
-              <button type="button" class="btn btn-mint btn-sm" onclick="verifyEssay('${escapeHtml(item.id)}')">Simpan &amp; Validasi Nilai</button>
             </div>
           </div>
-        `).join('')}
+
+          ${PLSV_ESSAYS.map((qItem) => {
+            const item = studentEssays.find((e) => Number(e.questionId) === Number(qItem.id));
+            if (!item) {
+              return `
+                <div class="topic-card">
+                  <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+                    <strong>Soal ${qItem.id}</strong>
+                    <span class="chip chip-pending">Belum Dijawab</span>
+                  </div>
+                  <div style="font-size:0.88rem; color:var(--muted); margin-bottom:8px; white-space:pre-line;">${escapeHtml(qItem.question)}</div>
+                  <div style="background:#fff; border:1px dashed var(--border); border-radius:12px; padding:10px 12px; font-size:0.88rem; color:var(--muted);">
+                    Peserta didik belum mengirimkan jawaban teks maupun foto untuk soal nomor ${qItem.id}.
+                  </div>
+                </div>
+              `;
+            }
+
+            const isVerified = item.status === 'verified' && typeof item.score === 'number';
+            return `
+              <div class="topic-card">
+                <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                  <div>
+                    <strong>Soal ${qItem.id}: ${escapeHtml(selectedStudent.name)}</strong> (<code>${escapeHtml(selectedStudent.username)}</code>)
+                    <div style="font-size:0.82rem; color:var(--muted);">
+                      Diunggah: ${escapeHtml(item.createdAt || '-')}
+                    </div>
+                  </div>
+                  <span class="chip ${isVerified ? 'chip-verified' : 'chip-pending'}">
+                    ${isVerified ? `Tervalidasi (Skor ${item.score}/4)` : 'Belum Dinilai'}
+                  </span>
+                </div>
+                <div style="font-size:0.88rem; color:var(--muted); margin-bottom:8px; white-space:pre-line;">${escapeHtml(qItem.question)}</div>
+                <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; font-size:0.94rem;">
+                  ${item.answerText ? escapeHtml(item.answerText) : '<em style="color:var(--muted);">Tidak ada jawaban teks.</em>'}
+                </div>
+                ${item.photoDataUrl ? `
+                  <div class="photo-preview-wrap" style="margin-bottom:12px;">
+                    <div style="font-size:0.8rem; font-weight:800; color:#4c1d95; margin-bottom:6px;">
+                      Kelompok Foto Soal ${qItem.id} (${escapeHtml(selectedStudent.name)})
+                    </div>
+                    <img src="${item.photoDataUrl}" alt="Foto Jawaban Soal ${qItem.id}" class="photo-preview-img" onclick="openPhotoLightbox(this.src)" />
+                    <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
+                      ${item.photoName ? `File: ${escapeHtml(item.photoName)} &bull; ` : ''}Klik foto untuk memperbesar
+                    </div>
+                    <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="openPhotoLightbox('${item.photoDataUrl}')">Perbesar Foto</button>
+                      <button type="button" class="btn btn-primary btn-sm" onclick="downloadSingleEssayPhoto('${escapeHtml(item.id)}')">Unduh Foto</button>
+                    </div>
+                  </div>
+                ` : `
+                  <div style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;"><em>Tidak ada foto jawaban yang diunggah pada soal ${qItem.id}.</em></div>
+                `}
+                <div class="grid-2">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="score_${escapeHtml(item.id)}">Skor Rubrik (0&ndash;4)</label>
+                    <select id="score_${escapeHtml(item.id)}">
+                      ${[0, 1, 2, 3, 4].map((sc) => `<option value="${sc}" ${Number(item.score) === sc ? 'selected' : ''}>${sc}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="fb_${escapeHtml(item.id)}">Catatan / Umpan Balik Guru</label>
+                    <input id="fb_${escapeHtml(item.id)}" type="text" value="${escapeHtml(item.feedback || '')}" placeholder="Tulis umpan balik singkat..." />
+                  </div>
+                </div>
+                <div style="margin-top:12px;">
+                  <button type="button" class="btn btn-mint btn-sm" onclick="verifyEssay('${escapeHtml(item.id)}')">Simpan &amp; Validasi Nilai</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `}
+        </div>
       `;
     }
 
     async function verifyEssay(essayId) {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') return;
       const scoreEl = document.getElementById(`score_${essayId}`);
       const fbEl = document.getElementById(`fb_${essayId}`);
       const score = Number(scoreEl?.value ?? 0);
@@ -2138,13 +4114,13 @@
       );
     }
 
-    function getStudentReportMetrics(student, materials, gameScores, mcqScores, essays, progressMap) {
+    function getStudentReportMetrics(student, subtopics, gameScores, mcqScores, essays, progressMap) {
       const uname = student.username;
       const learnedIds = Array.isArray(progressMap[uname]) ? progressMap[uname] : [];
-      const learnedCount = materials.filter((m) => learnedIds.includes(m.id)).length;
-      const materialStatus = materials.length === 0
+      const learnedCount = subtopics.filter((s) => learnedIds.includes(s.id)).length;
+      const materialStatus = subtopics.length === 0
         ? 'Belum dikerjakan'
-        : `${learnedCount}/${materials.length} Materi Dipelajari`;
+        : `${learnedCount}/${subtopics.length} Submateri Dipelajari`;
 
       const gameVal = typeof gameScores[uname] === 'number'
         ? `${gameScores[uname]} / 100`
@@ -2154,15 +4130,16 @@
         ? `${mcqScores[uname]} / 100`
         : 'Belum dikerjakan';
 
-      const studentEssays = essays.filter((e) => e.studentUsername === uname);
+      const studentEssays = essays.filter((e) => isEssayOwnedByStudent(e, student));
       const verifiedEssays = studentEssays.filter((e) => e.status === 'verified' && typeof e.score === 'number');
-      let essayVal = 'Belum dikerjakan';
+      let essayVal = 'Belum Dinilai';
       if (verifiedEssays.length > 0) {
         const totalScore = verifiedEssays.reduce((sum, item) => sum + Number(item.score), 0);
         const maxScore = PLSV_ESSAYS.length * 4;
-        essayVal = `${totalScore} / ${maxScore} (${verifiedEssays.length}/${PLSV_ESSAYS.length} tervalidasi)`;
+        const finalPercent = Math.round((totalScore / maxScore) * 100);
+        essayVal = `${totalScore} / ${maxScore} (Nilai Akhir: ${finalPercent}) [${verifiedEssays.length}/${PLSV_ESSAYS.length} dinilai]`;
       } else if (studentEssays.length > 0) {
-        essayVal = `Menunggu penilaian (${studentEssays.length} kiriman)`;
+        essayVal = `Belum Dinilai (${studentEssays.length} kiriman)`;
       }
 
       return {
@@ -2175,10 +4152,470 @@
       };
     }
 
-    function renderTeacherReport(panel) {
+    function buildStudentFullReportData(student) {
+      const subtopics = getSubtopicsList();
+      const progressMap = readJson(STORAGE_KEYS.MATERIAL_PROGRESS, {});
+      const mcqScores = readJson(STORAGE_KEYS.MCQ_SCORES, {});
+      const mcqDetailsMap = readJson(STORAGE_KEYS.MCQ_DETAILS, {});
+      const gameScores = readJson(STORAGE_KEYS.GAME_SCORES, {});
+      const gameHistoryMap = readJson(STORAGE_KEYS.GAME_HISTORY, {});
+      const essays = readJson(STORAGE_KEYS.ESSAYS, []);
+
+      const uname = student.username;
+      const learnedIds = Array.isArray(progressMap[uname]) ? progressMap[uname] : [];
+      const learnedCount = subtopics.filter((s) => learnedIds.includes(s.id)).length;
+      const mcqScore = typeof mcqScores[uname] === 'number' ? `${mcqScores[uname]} / 100` : 'Belum Dikerjakan';
+      const mcqDetail = mcqDetailsMap[uname] || null;
+      const gameScore = typeof gameScores[uname] === 'number' ? `${gameScores[uname]} / 100` : 'Belum Dikerjakan';
+      const gameHistory = Array.isArray(gameHistoryMap[uname]) ? gameHistoryMap[uname] : [];
+      const studentEssays = essays.filter((e) => isEssayOwnedByStudent(e, student));
+
+      const verifiedEssays = studentEssays.filter((e) => e.status === 'verified' && typeof e.score === 'number');
+      const totalEssayPoints = verifiedEssays.reduce((sum, item) => sum + Number(item.score), 0);
+      const maxEssayPoints = PLSV_ESSAYS.length * 4;
+      const finalEssayGrade = verifiedEssays.length > 0
+        ? `${totalEssayPoints} / ${maxEssayPoints} (Nilai Akhir: ${Math.round((totalEssayPoints / maxEssayPoints) * 100)})`
+        : 'Belum Dinilai';
+
+      const mcqRows = PLSV_MCQS.map((q, idx) => {
+        const ansObj = mcqDetail && mcqDetail.answers ? mcqDetail.answers[q.id] : null;
+        return {
+          no: idx + 1,
+          question: q.question,
+          pickedLabel: ansObj ? ansObj.pickedLabel : 'Belum Dikerjakan',
+          correctLabel: `${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}`,
+          statusLabel: ansObj ? (ansObj.isCorrect ? 'Benar' : 'Salah') : 'Belum Dikerjakan',
+          scoreDisplay: mcqDetail ? mcqScore : 'Belum Dikerjakan'
+        };
+      });
+
+      const essayRows = PLSV_ESSAYS.map((qItem) => {
+        const sub = studentEssays.find((e) => Number(e.questionId) === Number(qItem.id));
+        const isVerified = sub && sub.status === 'verified' && typeof sub.score === 'number';
+        const scoreDisplay = isVerified ? `${sub.score} / 4` : 'Belum Dinilai';
+        const feedbackDisplay = sub && sub.feedback ? sub.feedback : (isVerified ? '-' : 'Belum Dinilai');
+        const textDisplay = sub && sub.answerText ? sub.answerText : (sub ? 'Tidak ada jawaban teks.' : 'Belum Dijawab');
+        const photoDataUrl = sub && sub.photoDataUrl ? sub.photoDataUrl : '';
+        const photoStatus = photoDataUrl ? (sub.photoName ? `Tersedia (${sub.photoName})` : 'Tersedia') : 'Tidak Ada';
+
+        return {
+          questionId: qItem.id,
+          question: qItem.question,
+          answerText: textDisplay,
+          photoDataUrl,
+          photoStatus,
+          scoreDisplay,
+          feedback: feedbackDisplay,
+          finalGrade: finalEssayGrade
+        };
+      });
+
+      return {
+        student,
+        learnedCount,
+        totalMaterials: subtopics.length,
+        mcqScore,
+        gameScore,
+        gameHistory,
+        finalEssayGrade,
+        mcqRows,
+        essayRows
+      };
+    }
+
+    function appendStudentReportToWorkbook(wb, targetStudents) {
+      const summaryRows = [];
+      const mcqSheetRows = [];
+      const essaySheetRows = [];
+      const gameSheetRows = [];
+
+      const sortedStudents = targetStudents.slice().sort((a, b) => String(a.className || '').localeCompare(String(b.className || '')));
+
+      sortedStudents.forEach((student) => {
+        const data = buildStudentFullReportData(student);
+
+        summaryRows.push({
+          'Kelas': student.className || 'VIII',
+          'Nama Peserta Didik': student.name || '-',
+          'Username': student.username || '-',
+          'Progres Materi': `${data.learnedCount}/${data.totalMaterials} Submateri Dipelajari`,
+          'Nilai Pilihan Ganda': data.mcqScore,
+          'Nilai Akhir Uraian': data.finalEssayGrade,
+          'Skor Tertinggi Game': data.gameScore
+        });
+
+        data.mcqRows.forEach((r) => {
+          mcqSheetRows.push({
+            'Kelas': student.className || 'VIII',
+            'Nama Peserta Didik': student.name || '-',
+            'Username': student.username || '-',
+            'No. Soal': r.no,
+            'Pertanyaan PG': r.question,
+            'Jawaban Peserta Didik': r.pickedLabel,
+            'Kunci Jawaban': r.correctLabel,
+            'Status': r.statusLabel,
+            'Nilai PG': r.scoreDisplay
+          });
+        });
+
+        data.essayRows.forEach((r) => {
+          essaySheetRows.push({
+            'Kelas': student.className || 'VIII',
+            'Nama Peserta Didik': student.name || '-',
+            'Username': student.username || '-',
+            'Soal Uraian': `Soal ${r.questionId}`,
+            'Pertanyaan Uraian': r.question,
+            'Jawaban Uraian': r.answerText,
+            'Foto Jawaban': r.photoStatus,
+            'Nilai Soal': r.scoreDisplay,
+            'Umpan Balik Guru': r.feedback,
+            'Nilai Akhir Uraian': r.finalGrade
+          });
+        });
+
+        if (data.gameHistory.length === 0) {
+          gameSheetRows.push({
+            'Kelas': student.className || 'VIII',
+            'Nama Peserta Didik': student.name || '-',
+            'Username': student.username || '-',
+            'Skor Tertinggi Game': data.gameScore,
+            'Waktu Main': '-',
+            'Level': '-',
+            'Persamaan': '-',
+            'Tebakan x': '-',
+            'Status Keseimbangan': 'Belum Ada Riwayat'
+          });
+        } else {
+          data.gameHistory.forEach((entry) => {
+            gameSheetRows.push({
+              'Kelas': student.className || 'VIII',
+              'Nama Peserta Didik': student.name || '-',
+              'Username': student.username || '-',
+              'Skor Tertinggi Game': data.gameScore,
+              'Waktu Main': entry.playedAt || '-',
+              'Level': `Level ${entry.level}`,
+              'Persamaan': entry.equation || '-',
+              'Tebakan x': entry.guess,
+              'Status Keseimbangan': entry.correct ? 'Seimbang / Benar' : 'Belum Seimbang'
+            });
+          });
+        }
+      });
+
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+      const wsMcq = XLSX.utils.json_to_sheet(mcqSheetRows);
+      const wsEssay = XLSX.utils.json_to_sheet(essaySheetRows);
+      const wsGame = XLSX.utils.json_to_sheet(gameSheetRows);
+
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
+      XLSX.utils.book_append_sheet(wb, wsMcq, 'Pilihan Ganda');
+      XLSX.utils.book_append_sheet(wb, wsEssay, 'Uraian');
+      XLSX.utils.book_append_sheet(wb, wsGame, 'Riwayat Game');
+    }
+
+    function downloadStudentReportExcel(username) {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') {
+        showAlert('Akses ditolak. Hanya guru yang dapat mengunduh laporan Excel.', 'error');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showAlert('Pustaka pembuat Excel belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
+        return;
+      }
+
       const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
-      const students = users.filter((u) => u.role === 'student');
-      const materials = readJson(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS);
+      const student = users.find((u) => u.role === 'student' && u.username === username);
+      if (!student) {
+        showAlert('Data peserta didik tidak ditemukan.', 'warning');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      appendStudentReportToWorkbook(wb, [student]);
+      const safeFile = `Laporan_MathVerse_${(student.className || 'Kelas').replace(/\s+/g, '_')}_${student.name.replace(/\s+/g, '_')}_${student.username}.xlsx`;
+      XLSX.writeFile(wb, safeFile);
+      showAlert(`Laporan Excel (.xlsx) untuk ${student.name} berhasil diunduh.`, 'success');
+    }
+
+    function downloadFilteredClassReportExcel(filterVal = 'ALL') {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') {
+        showAlert('Akses ditolak. Hanya guru yang dapat mengunduh laporan Excel.', 'error');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showAlert('Pustaka pembuat Excel belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
+        return;
+      }
+
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const allStudents = users.filter((u) => u.role === 'student');
+      const targetStudents = filterStudentsByClassFilter(allStudents, filterVal);
+      if (targetStudents.length === 0) {
+        showAlert('Belum ada data peserta didik pada kelas yang dipilih.', 'warning');
+        return;
+      }
+
+      const label = filterVal === 'ALL'
+        ? 'Seluruh_Kelas'
+        : filterVal === 'ALL_ACTIVE'
+          ? 'Semua_Kelas_Aktif'
+          : filterVal.replace(/\s+/g, '_');
+
+      const wb = XLSX.utils.book_new();
+      appendStudentReportToWorkbook(wb, targetStudents);
+      XLSX.writeFile(wb, `Laporan_MathVerse_${label}.xlsx`);
+      showAlert(`Laporan Excel (.xlsx) (${targetStudents.length} siswa) berhasil diunduh.`, 'success');
+    }
+
+    function getImageFormatFromDataUrl(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string') return 'JPEG';
+      if (dataUrl.startsWith('data:image/png')) return 'PNG';
+      if (dataUrl.startsWith('data:image/webp')) return 'WEBP';
+      return 'JPEG';
+    }
+
+    function loadImageDimensions(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth || 400, height: img.naturalHeight || 300 });
+        img.onerror = () => resolve({ width: 400, height: 300 });
+        img.src = dataUrl;
+      });
+    }
+
+    async function appendStudentReportToPdf(doc, student, isFirstPage) {
+      if (!isFirstPage) {
+        doc.addPage();
+      }
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const contentWidth = pageWidth - margin * 2;
+      let y = 16;
+
+      function ensureSpace(neededHeight) {
+        if (y + neededHeight > pageHeight - 16) {
+          doc.addPage();
+          y = 16;
+        }
+      }
+
+      function writeWrappedText(text, x, maxW, lineHeight = 5) {
+        const lines = doc.splitTextToSize(String(text || '-'), maxW);
+        lines.forEach((line) => {
+          ensureSpace(lineHeight + 2);
+          doc.text(line, x, y);
+          y += lineHeight;
+        });
+      }
+
+      const data = buildStudentFullReportData(student);
+
+      doc.setFillColor(59, 130, 246);
+      doc.rect(margin, y, contentWidth, 16, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.text('MathVerse — Laporan Hasil Kerja Peserta Didik', margin + 4, y + 7);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text(`Kelas: ${student.className || 'VIII'} • Materi: PLSV Kelas VIII • Dicetak: ${new Date().toLocaleString('id-ID')}`, margin + 4, y + 12.5);
+      y += 22;
+
+      doc.setTextColor(30, 41, 59);
+      doc.setFillColor(241, 245, 249);
+      doc.rect(margin, y, contentWidth, 24, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text('A. Identitas Peserta Didik', margin + 4, y + 6);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.text(`Nama Lengkap : ${student.name || '-'}`, margin + 4, y + 12);
+      doc.text(`Username         : ${student.username || '-'}`, margin + 4, y + 17);
+      doc.text(`Kelas                : ${student.className || 'VIII'}`, margin + 4, y + 22);
+      y += 30;
+
+      ensureSpace(26);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text('B. Ringkasan Capaian Belajar', margin, y);
+      y += 5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.text(`• Progres Materi PLSV       : ${data.learnedCount} dari ${data.totalMaterials} submateri dipelajari`, margin + 3, y);
+      y += 5;
+      doc.text(`• Nilai Latihan Pilihan Ganda: ${data.mcqScore}`, margin + 3, y);
+      y += 5;
+      doc.text(`• Nilai Akhir Latihan Uraian : ${data.finalEssayGrade}`, margin + 3, y);
+      y += 5;
+      doc.text(`• Skor Tertinggi Game PLSV  : ${data.gameScore}`, margin + 3, y);
+      y += 8;
+
+      ensureSpace(16);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text(`C. Hasil Latihan Pilihan Ganda (Nilai: ${data.mcqScore})`, margin, y);
+      y += 5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+
+      if (!data.mcqRows.some((r) => r.statusLabel !== 'Belum Dikerjakan')) {
+        writeWrappedText('Peserta didik belum mengumpulkan rincian jawaban pilihan ganda pada sesi ini.', margin + 3, contentWidth - 3);
+        y += 3;
+      } else {
+        data.mcqRows.forEach((r) => {
+          const statusSummary = r.statusLabel === 'Benar' ? 'Benar' : `${r.statusLabel} (Kunci: ${r.correctLabel})`;
+          ensureSpace(12);
+          doc.setFont('helvetica', 'bold');
+          writeWrappedText(`${r.no}. ${r.question}`, margin + 3, contentWidth - 3, 4.5);
+          doc.setFont('helvetica', 'normal');
+          writeWrappedText(`   Jawaban Siswa: ${r.pickedLabel} | Status: ${statusSummary}`, margin + 3, contentWidth - 3, 4.5);
+          y += 1.5;
+        });
+        y += 3;
+      }
+
+      ensureSpace(18);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text(`D. Hasil Latihan Uraian (Nilai Akhir: ${data.finalEssayGrade})`, margin, y);
+      y += 6;
+
+      for (const r of data.essayRows) {
+        ensureSpace(26);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        writeWrappedText(`Soal Uraian ${r.questionId}: ${r.question}`, margin + 2, contentWidth - 2, 4.8);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        writeWrappedText(`Nilai Soal: ${r.scoreDisplay}`, margin + 4, contentWidth - 4, 4.5);
+        writeWrappedText(`Jawaban Uraian: ${r.answerText}`, margin + 4, contentWidth - 4, 4.5);
+        writeWrappedText(`Umpan Balik Guru: ${r.feedback}`, margin + 4, contentWidth - 4, 4.5);
+
+        if (r.photoDataUrl) {
+          try {
+            const dims = await loadImageDimensions(r.photoDataUrl);
+            const maxImgW = 85;
+            const maxImgH = 60;
+            const ratio = Math.min(maxImgW / dims.width, maxImgH / dims.height, 1);
+            const drawW = Math.max(25, dims.width * ratio);
+            const drawH = Math.max(20, dims.height * ratio);
+
+            ensureSpace(drawH + 8);
+            doc.setFont('helvetica', 'italic');
+            doc.text('Foto Jawaban:', margin + 4, y);
+            y += 3;
+            const fmt = getImageFormatFromDataUrl(r.photoDataUrl);
+            doc.addImage(r.photoDataUrl, fmt, margin + 4, y, drawW, drawH);
+            y += drawH + 4;
+            doc.setFont('helvetica', 'normal');
+          } catch (err) {
+            writeWrappedText('Foto Jawaban: [Foto tersedia pada sistem]', margin + 4, contentWidth - 4, 4.5);
+          }
+        } else {
+          writeWrappedText('Foto Jawaban: Tidak ada foto yang diunggah.', margin + 4, contentWidth - 4, 4.5);
+        }
+
+        y += 3;
+      }
+
+      ensureSpace(16);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text(`E. Riwayat & Skor Game PLSV (Skor Tertinggi: ${data.gameScore})`, margin, y);
+      y += 5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+
+      if (data.gameHistory.length === 0) {
+        writeWrappedText(
+          data.gameScore !== 'Belum Dikerjakan'
+            ? `Skor tercatat: ${data.gameScore} (belum ada log percobaan tambahan).`
+            : 'Peserta didik belum memiliki riwayat pengerjaan game.',
+          margin + 3,
+          contentWidth - 3,
+          4.5
+        );
+      } else {
+        data.gameHistory.forEach((entry, i) => {
+          const gameLabel = entry.game ? `${entry.game} — ` : '';
+          const line = `${i + 1}. [${entry.playedAt || '-'}] ${gameLabel}Level ${entry.level} (${entry.equation}) — Tebakan/Hasil: ${entry.guess} (${entry.correct ? 'Seimbang/Benar' : 'Belum Seimbang'}) | Skor: ${entry.score}/100`;
+          writeWrappedText(line, margin + 3, contentWidth - 3, 4.5);
+        });
+      }
+    }
+
+    async function downloadStudentReportPdf(username) {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') {
+        showAlert('Akses ditolak. Hanya guru yang dapat mengunduh laporan PDF.', 'error');
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showAlert('Pustaka pembuat PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
+        return;
+      }
+
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const student = users.find((u) => u.role === 'student' && u.username === username);
+      if (!student) {
+        showAlert('Data peserta didik tidak ditemukan.', 'warning');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      await appendStudentReportToPdf(doc, student, true);
+      const safeFile = `Laporan_MathVerse_${(student.className || 'Kelas').replace(/\s+/g, '_')}_${student.name.replace(/\s+/g, '_')}_${student.username}.pdf`;
+      doc.save(safeFile);
+      showAlert(`Laporan PDF untuk ${student.name} berhasil diunduh.`, 'success');
+    }
+
+    async function downloadFilteredClassReportPdf(filterVal = 'ALL') {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') {
+        showAlert('Akses ditolak. Hanya guru yang dapat mengunduh laporan PDF.', 'error');
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showAlert('Pustaka pembuat PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
+        return;
+      }
+
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const allStudents = users.filter((u) => u.role === 'student');
+      const targetStudents = filterStudentsByClassFilter(allStudents, filterVal)
+        .sort((a, b) => String(a.className || '').localeCompare(String(b.className || '')));
+
+      if (targetStudents.length === 0) {
+        showAlert('Belum ada data peserta didik pada kelas yang dipilih.', 'warning');
+        return;
+      }
+
+      const label = filterVal === 'ALL'
+        ? 'Seluruh_Kelas'
+        : filterVal === 'ALL_ACTIVE'
+          ? 'Semua_Kelas_Aktif'
+          : filterVal.replace(/\s+/g, '_');
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      for (let i = 0; i < targetStudents.length; i += 1) {
+        await appendStudentReportToPdf(doc, targetStudents[i], i === 0);
+      }
+      doc.save(`Laporan_MathVerse_${label}.pdf`);
+      showAlert(`Laporan PDF (${targetStudents.length} siswa) berhasil diunduh.`, 'success');
+    }
+
+    function renderTeacherReport(panel) {
+      if (!state.currentUser || state.currentUser.role !== 'teacher') return;
+      const users = readJson(STORAGE_KEYS.USERS, DEFAULT_USERS);
+      const allStudents = users.filter((u) => u.role === 'student');
+      const activeClasses = getActiveClasses();
+      const archivedClasses = getArchivedClasses();
+      const students = filterStudentsByClassFilter(allStudents, state.reportClassFilter);
+
+      const subtopics = getSubtopicsList();
       const gameScores = readJson(STORAGE_KEYS.GAME_SCORES, {});
       const mcqScores = readJson(STORAGE_KEYS.MCQ_SCORES, {});
       const essays = readJson(STORAGE_KEYS.ESSAYS, []);
@@ -2186,31 +4623,72 @@
 
       const selectedUser = students.find((s) => s.username === state.selectedReportStudent) || null;
       const selectedMetrics = selectedUser
-        ? getStudentReportMetrics(selectedUser, materials, gameScores, mcqScores, essays, progressMap)
+        ? getStudentReportMetrics(selectedUser, subtopics, gameScores, mcqScores, essays, progressMap)
         : null;
 
       panel.innerHTML = `
         <div class="panel-header">
           <div>
             <h3>4. Laporan Hasil Kerja Siswa</h3>
-            <p style="color:var(--muted); font-size:0.9rem;">Rekap aktivitas materi, nilai game, nilai pilihan ganda (PG), dan nilai uraian peserta didik.</p>
+            <p style="color:var(--muted); font-size:0.9rem;">Rekap aktivitas materi, nilai game, nilai PG, dan nilai uraian berdasarkan kelas.</p>
           </div>
-          <div style="min-width:240px;">
-            <label for="reportStudentFilter" style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px;">Filter Peserta Didik</label>
-            <select id="reportStudentFilter" onchange="onReportStudentChange(this.value)">
-              <option value="">Semua Peserta Didik</option>
-              ${students.map((s) => `
-                <option value="${escapeHtml(s.username)}" ${state.selectedReportStudent === s.username ? 'selected' : ''}>
-                  ${escapeHtml(s.name)} (${escapeHtml(s.username)})
-                </option>
-              `).join('')}
-            </select>
+          <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+            <div style="min-width:180px;">
+              <label for="reportClassFilter" style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px;">Pilih Kelas</label>
+              <select id="reportClassFilter" onchange="onReportClassFilterChange(this.value)">
+                <option value="ALL_ACTIVE" ${state.reportClassFilter === 'ALL_ACTIVE' ? 'selected' : ''}>Semua Kelas Aktif</option>
+                ${activeClasses.map((c) => `<option value="${escapeHtml(c.name)}" ${state.reportClassFilter === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                ${archivedClasses.map((c) => `<option value="${escapeHtml(c.name)}" ${state.reportClassFilter === c.name ? 'selected' : ''}>${escapeHtml(c.name)} (Arsip)</option>`).join('')}
+                <option value="ALL" ${state.reportClassFilter === 'ALL' ? 'selected' : ''}>Semua Kelas (Termasuk Arsip)</option>
+              </select>
+            </div>
+            <div style="min-width:210px;">
+              <label for="reportStudentFilter" style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px;">Filter Peserta Didik</label>
+              <select id="reportStudentFilter" onchange="onReportStudentChange(this.value)">
+                <option value="">Semua Siswa di Kelas Ini</option>
+                ${students.map((s) => `
+                  <option value="${escapeHtml(s.username)}" ${state.selectedReportStudent === s.username ? 'selected' : ''}>
+                    ${escapeHtml(s.name)} (${escapeHtml(s.className || 'VIII')})
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+            ${selectedUser ? `
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadStudentReportExcel('${escapeHtml(selectedUser.username)}')">
+                &#11015;&#65039; Excel Siswa
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="downloadStudentReportPdf('${escapeHtml(selectedUser.username)}')">
+                &#11015;&#65039; PDF Siswa
+              </button>
+            ` : ''}
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadFilteredClassReportExcel('${escapeHtml(state.reportClassFilter)}')">
+              &#11015;&#65039; Excel Kelas Terpilih
+            </button>
+            <button type="button" class="btn btn-mint btn-sm" onclick="downloadFilteredClassReportPdf('${escapeHtml(state.reportClassFilter)}')">
+              &#11015;&#65039; PDF Kelas Terpilih
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadFilteredClassReportExcel('ALL')">
+              &#11015;&#65039; Excel Semua Kelas
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadFilteredClassReportPdf('ALL')">
+              &#11015;&#65039; PDF Semua Kelas
+            </button>
           </div>
         </div>
 
         ${selectedUser && selectedMetrics ? `
           <div class="topic-card" style="margin-bottom:20px;">
-            <h4 style="margin-bottom:6px;">Detail Laporan: ${escapeHtml(selectedUser.name)}</h4>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+              <h4>Detail Laporan: ${escapeHtml(selectedUser.name)}</h4>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="downloadStudentReportExcel('${escapeHtml(selectedUser.username)}')">
+                  &#11015;&#65039; Unduh Excel (.xlsx)
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="downloadStudentReportPdf('${escapeHtml(selectedUser.username)}')">
+                  &#11015;&#65039; Unduh Laporan PDF (.pdf)
+                </button>
+              </div>
+            </div>
             <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">
               Username: <code>${escapeHtml(selectedUser.username)}</code> &bull; Kelas: <strong>${escapeHtml(selectedUser.className || 'VIII')}</strong>
             </p>
@@ -2233,11 +4711,11 @@
               </div>
             </div>
             <div class="rubric-box" style="margin-bottom:0;">
-              <strong>Status Materi Pembelajaran:</strong>
+              <strong>Status Submateri Pembelajaran:</strong>
               <ul style="margin-top:6px;">
-                ${materials.map((m) => {
-                  const done = selectedMetrics.learnedIds.includes(m.id);
-                  return `<li>${escapeHtml(m.title)} — <strong>${done ? 'Sudah Dipelajari' : 'Belum Dipelajari'}</strong></li>`;
+                ${subtopics.map((s) => {
+                  const done = selectedMetrics.learnedIds.includes(s.id);
+                  return `<li>${escapeHtml(s.title)} — <strong>${done ? 'Sudah Dipelajari' : 'Belum Dipelajari'}</strong></li>`;
                 }).join('')}
               </ul>
             </div>
@@ -2254,13 +4732,14 @@
                 <th>Nilai Game</th>
                 <th>Nilai PG</th>
                 <th>Nilai Uraian</th>
+                <th>Unduh Laporan</th>
               </tr>
             </thead>
             <tbody>
               ${students.length === 0 ? `
-                <tr><td colspan="6" style="color:var(--muted);">Belum ada data peserta didik.</td></tr>
+                <tr><td colspan="7" style="color:var(--muted);">Belum ada data peserta didik pada kelas ini.</td></tr>
               ` : (selectedUser ? [selectedUser] : students).map((s) => {
-                const m = getStudentReportMetrics(s, materials, gameScores, mcqScores, essays, progressMap);
+                const m = getStudentReportMetrics(s, subtopics, gameScores, mcqScores, essays, progressMap);
                 return `
                   <tr>
                     <td>
@@ -2272,6 +4751,14 @@
                     <td>${escapeHtml(m.gameVal)}</td>
                     <td>${escapeHtml(m.mcqVal)}</td>
                     <td>${escapeHtml(m.essayVal)}</td>
+                    <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="downloadStudentReportExcel('${escapeHtml(s.username)}')">
+                        Unduh Excel (.xlsx)
+                      </button>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="downloadStudentReportPdf('${escapeHtml(s.username)}')">
+                        Unduh PDF (.pdf)
+                      </button>
+                    </td>
                   </tr>
                 `;
               }).join('')}
@@ -2279,6 +4766,12 @@
           </table>
         </div>
       `;
+    }
+
+    function onReportClassFilterChange(val) {
+      state.reportClassFilter = val || 'ALL_ACTIVE';
+      state.selectedReportStudent = '';
+      renderTeacherReport(document.getElementById('teacherPanel'));
     }
 
     function onReportStudentChange(username) {
@@ -2300,8 +4793,10 @@
     document.addEventListener('DOMContentLoaded', () => {
       ensureSeedData();
       updateNavbarUI();
-      goHome();
+      if (!restorePersistedSession()) {
+        goHome();
+      }
     });
   </script>
 </body>
-</html> 
+</html>
